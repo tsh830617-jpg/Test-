@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初階外匯作戰題庫｜通關手帖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4EDE1;
+    --paper-card:#FBF6EC;
+    --ink:#2B342E;
+    --ink-soft:#5B6459;
+    --rust:#A8461F;
+    --rust-deep:#7C3416;
+    --sage:#5E6E4F;
+    --gold:#A9843C;
+    --line:#D9CDB6;
+    --wrong:#9A3B2E;
+    --right:#3F6B42;
+    --shadow: 0 2px 0 rgba(43,52,46,0.06), 0 8px 24px rgba(43,52,46,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 10% 0%, rgba(169,132,60,0.10), transparent 45%),
+      radial-gradient(circle at 90% 10%, rgba(94,110,79,0.08), transparent 40%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Serif TC', serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  /* ---- Header ---- */
+  header.top{
+    padding:28px 20px 14px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(251,246,236,0.6), transparent);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.18em;
+    font-size:11px;
+    color:var(--rust-deep);
+    text-transform:uppercase;
+  }
+  h1{
+    font-size:26px;
+    margin:6px 0 4px;
+    font-weight:900;
+    letter-spacing:.02em;
+  }
+  .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---- Passport stamp row ---- */
+  .stampbar{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    padding:16px 16px 8px;
+    max-width:920px;
+    margin:0 auto;
+  }
+  .stamp{
+    flex:0 0 auto;
+    width:64px;height:64px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    color:var(--ink-soft);
+    position:relative;
+    background:var(--paper-card);
+    transition:transform .15s ease;
+  }
+  .stamp .pct{font-size:14px; font-weight:600; color:var(--ink);}
+  .stamp.done{
+    border-color:var(--rust);
+    color:var(--rust-deep);
+    transform:rotate(-6deg);
+    box-shadow:0 0 0 3px rgba(168,70,31,0.08);
+  }
+  .stamp.done .pct{color:var(--rust);}
+  .stamp.mid{border-color:var(--gold); color:var(--gold);}
+
+  /* ---- Tabs ---- */
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    padding:10px 16px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    padding:8px 18px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--paper-card);
+    cursor:pointer;
+    font-size:14px;
+    color:var(--ink-soft);
+    user-select:none;
+  }
+  .tab.active{
+    background:var(--ink);
+    color:var(--paper-card);
+    border-color:var(--ink);
+  }
+
+  main{
+    max-width:920px;
+    margin:0 auto;
+    padding:10px 16px 60px;
+  }
+
+  /* ---- Mode bar ---- */
+  .modebar{
+    display:flex;
+    gap:8px;
+    margin:10px 0 18px;
+    flex-wrap:wrap;
+  }
+  .modebtn{
+    flex:1;
+    min-width:120px;
+    padding:12px 10px;
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    text-align:left;
+    cursor:pointer;
+  }
+  .modebtn b{display:block; font-size:14px;}
+  .modebtn span{font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace;}
+  .modebtn.active{border-color:var(--rust); box-shadow:inset 0 0 0 1px var(--rust);}
+
+  /* ---- Chapter list ---- */
+  .chlist{display:flex; flex-direction:column; gap:8px;}
+  .chrow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 14px;
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .chrow .name{font-size:14.5px;}
+  .chrow .stat{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);}
+  .chrow:hover{border-color:var(--gold);}
+
+  /* ---- Quiz card ---- */
+  .quizwrap{display:none;}
+  .quizwrap.show{display:block;}
+  .progressline{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .progressline .backlink{color:var(--rust-deep); cursor:pointer;}
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 20px;
+    box-shadow:var(--shadow);
+  }
+  .qtag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--sage);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .qtext{font-size:17px; line-height:1.65; font-weight:600; margin-bottom:16px;}
+  .opts{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14.5px;
+    line-height:1.5;
+    background:#fff;
+    display:flex;
+    gap:10px;
+  }
+  .opt .letter{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--ink-soft);
+    flex:0 0 auto;
+  }
+  .opt:hover{border-color:var(--gold);}
+  .opt.correct{border-color:var(--right); background:rgba(63,107,66,0.08);}
+  .opt.wrong{border-color:var(--wrong); background:rgba(154,59,46,0.08);}
+  .opt.disabled{cursor:default;}
+  .explain{
+    margin-top:16px;
+    padding:14px;
+    border-left:3px solid var(--gold);
+    background:rgba(169,132,60,0.08);
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--ink);
+    display:none;
+  }
+  .explain.show{display:block;}
+  .cardfoot{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:16px;
+  }
+  .btn{
+    font-family:'Noto Serif TC', serif;
+    font-weight:600;
+    padding:10px 22px;
+    background:var(--ink);
+    color:var(--paper-card);
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .btn:disabled{opacity:.35; cursor:default;}
+  .btn.ghost{background:transparent; color:var(--rust-deep); border:1px solid var(--rust-deep);}
+
+  /* result screen */
+  .result{
+    text-align:center;
+    padding:30px 20px;
+  }
+  .result .bigstamp{
+    width:120px;height:120px;
+    margin:0 auto 16px;
+    border-radius:50%;
+    border:3px solid var(--rust);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    transform:rotate(-4deg);
+    color:var(--rust-deep);
+  }
+  .bigstamp .pct{font-size:30px; font-weight:900; font-family:'IBM Plex Mono',monospace;}
+  .bigstamp .label{font-size:10px; letter-spacing:.1em;}
+  .result .msg{font-size:15px; margin:6px 0 20px; color:var(--ink-soft);}
+  .resultbtns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+  footer{
+    text-align:center;
+    padding:20px;
+    font-size:11px;
+    color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  ::-webkit-scrollbar{height:6px;}
+
+  /* ---- View switch ---- */
+  .viewbar{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding:14px 16px 0;
+  }
+  .viewbtn{
+    padding:10px 24px;
+    border-radius:999px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    font-family:'Noto Serif TC', serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .viewbtn.active{ background:var(--ink); color:var(--paper-card); }
+
+  /* ---- Notes ---- */
+  .notewrap{display:none;}
+  .notewrap.show{display:block;}
+  .notetabs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:14px 0 18px;
+  }
+  .notetab{
+    padding:9px 16px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--paper-card);
+    font-size:13.5px;
+    cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .notetab.active{ border-color:var(--rust); color:var(--rust-deep); background:#fff; font-weight:600; }
+  .notecard{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 20px;
+    box-shadow:var(--shadow);
+  }
+  .notecard h2{
+    font-size:19px; margin:0 0 4px;
+  }
+  .notecard .nlead{
+    font-size:12.5px; color:var(--ink-soft); margin-bottom:18px; font-family:'IBM Plex Mono', monospace;
+  }
+  .notecard h3{
+    font-size:14.5px; margin:22px 0 10px; color:var(--rust-deep); border-left:3px solid var(--gold); padding-left:10px;
+  }
+  .notecard p, .notecard li{ font-size:14px; line-height:1.85; }
+  .notecard ul{ padding-left:20px; margin:6px 0; }
+  .kbd{
+    font-family:'IBM Plex Mono', monospace;
+    background:rgba(94,110,79,0.12);
+    color:var(--sage);
+    padding:1px 6px;
+    border-radius:4px;
+    font-size:12.5px;
+  }
+
+  /* LC flow diagram */
+  .lcflow{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:auto auto auto;
+    gap:10px 16px;
+    margin:16px 0;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .lcbox{
+    border:1.5px solid var(--ink);
+    border-radius:10px;
+    padding:14px 10px;
+    text-align:center;
+    font-family:'Noto Serif TC', serif;
+    font-weight:700;
+    font-size:13.5px;
+    background:#fff;
+  }
+  .lcbox.bank{ background:rgba(169,132,60,0.10); border-color:var(--gold); }
+  .lcarrow{
+    grid-column:1 / span 2;
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-soft);
+    padding:2px 0;
+  }
+  .lcsteps{
+    margin-top:18px;
+    counter-reset:step;
+    list-style:none;
+    padding:0;
+  }
+  .lcsteps li{
+    counter-increment:step;
+    position:relative;
+    padding-left:30px;
+    margin-bottom:10px;
+    font-size:13.5px;
+    line-height:1.7;
+  }
+  .lcsteps li::before{
+    content:counter(step);
+    position:absolute; left:0; top:1px;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:var(--rust);
+    color:#fff;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* comparison tables */
+  .cmptable{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.8px;
+    margin:10px 0 4px;
+  }
+  .cmptable th, .cmptable td{
+    border:1px solid var(--line);
+    padding:8px 7px;
+    text-align:left;
+    vertical-align:top;
+    line-height:1.55;
+  }
+  .cmptable th{
+    background:var(--ink);
+    color:var(--paper-card);
+    font-weight:600;
+    font-family:'Noto Serif TC', serif;
+    font-size:12.5px;
+  }
+  .cmptable td.hi{ background:rgba(168,70,31,0.07); font-weight:600; }
+  .cmptable .center{ text-align:center; }
+  .riskbar{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    margin:14px 0 6px;
+    flex-wrap:wrap;
+    font-size:12.5px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .riskchip{
+    padding:4px 10px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+  .tablewrap{ overflow-x:auto; }
+  .grouprow td{ background:#efe6d2; font-weight:700; font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">FX QUALIFICATION FIELD NOTES</div>
+  <h1>初階外匯作戰題庫</h1>
+  <div class="sub">國外匯兌業務・進出口外匯業務　原創觀念題　－　集章通關，弱點複習</div>
+  <div class="sub mono" id="countdown" style="margin-top:6px; color:var(--rust-deep); font-weight:600;"></div>
+</header>
+
+<div class="stampbar" id="stampbar"></div>
+
+<div class="viewbar">
+  <button class="viewbtn" id="viewQuizBtn" onclick="switchView('quiz')">刷題練習</button>
+  <button class="viewbtn" id="viewNotesBtn" onclick="switchView('notes')">重點筆記</button>
+</div>
+
+<div class="tabs" id="subjectTabs"></div>
+
+<main>
+  <div class="modebar" id="modebar"></div>
+  <div id="chapterView" class="chlist"></div>
+  <div class="quizwrap" id="quizwrap">
+    <div class="progressline">
+      <span class="backlink" onclick="backToChapters()">← 返回章節</span>
+      <span id="qcounter"></span>
+    </div>
+    <div class="card" id="quizCard"></div>
+  </div>
+
+  <div class="notewrap" id="notewrap">
+    <div class="notetabs" id="notetabs"></div>
+    <div class="notecard" id="notecard"></div>
+  </div>
+</main>
+
+<footer>做錯的題目會自動收進「弱點複習」，練到每章都蓋章為止。</footer>
+
+<script>
+/* =======================================================
+   資料：兩科原創觀念題（依台灣金融研訓院初階外匯人員專業能力
+   測驗簡章章節架構自編，非歷屆試題重製）
+   ======================================================= */
+const DATA = {
+  fx: {
+    label: "國外匯兌業務",
+    sub: "50題／90分鐘　－　匯出入匯款・SWIFT・光票・外幣存款・申報法規",
+    chapters: [
+      {
+        id:"fx1", name:"國外匯兌概論",
+        qs:[
+          {q:"銀行辦理國外匯兌業務時，與國外往來銀行互設帳戶，我方在對方銀行開立的帳戶稱為？",
+           opts:["Nostro帳戶（存放同業）","Vostro帳戶（同業存放）","Loro帳戶","Escrow帳戶"], a:0,
+           ex:"Nostro＝「我方存放於他行」的帳戶；對方銀行反過來看我方在其行內開的戶則稱Vostro（同業存放我行）。"},
+          {q:"下列何者不屬於傳統匯出匯款三種基本方式之一？",
+           opts:["電匯 T/T","信匯 M/T","票匯 D/D","押匯 Negotiation"], a:3,
+           ex:"匯款方式為T/T、M/T、D/D；押匯是出口押匯，屬於進出口外匯業務範疇，不是匯款方式。"},
+          {q:"匯出匯款與匯入匯款最主要的區別在於？",
+           opts:["資金移動方向（本國匯出／國外匯入）","是否需要外匯執照","是否可用外幣現鈔","匯率是否固定"], a:0,
+           ex:"匯出匯款是本國客戶委託本地銀行將資金匯往國外；匯入匯款則是資金由國外匯入本國受款人。"},
+          {q:"電匯（T/T）相較信匯（M/T），最主要的特色是？",
+           opts:["透過SWIFT等電訊方式傳遞指示，速度快","一定需要附上匯票","手續費最低","僅能匯往有邦交國家"], a:0,
+           ex:"T/T以電訊方式（如SWIFT）傳送付款指示，速度遠快於以郵寄方式傳遞指示的信匯M/T。"},
+          {q:"票匯（D/D）的特色是？",
+           opts:["由匯款銀行開立匯票交客戶自行寄送國外受款人提示兌領","一定要透過SWIFT電文","僅能匯入不能匯出","不需申報外匯"], a:0,
+           ex:"票匯是銀行開立銀行匯票（Banker's Draft）交由匯款人自行寄交國外受款人，受款人憑票向解付行提示兌領。"},
+        ]
+      },
+      {
+        id:"fx2", name:"匯出匯款作業",
+        qs:[
+          {q:"客戶申請匯出匯款時，銀行應憑下列何者辦理，以確認匯款性質並辦理相關申報？",
+           opts:["外匯收支或交易申報書","進口報單","裝箱單","產地證明書"], a:0,
+           ex:"匯出匯款須由申請人填具外匯收支或交易申報書，據以辦理款項性質分類及相關結匯申報作業。"},
+          {q:"依現行規定，公司行號及自然人辦理結匯達下列何種金額（等值新臺幣）以上時，即須填報外匯收支或交易申報書？",
+           opts:["新臺幣5萬元","新臺幣50萬元","新臺幣500萬元","新臺幣5,000萬元"], a:1,
+           ex:"依外匯收支或交易申報辦法，結匯金額達等值新臺幣50萬元以上者，即應填報申報書；超過每年累積結匯限額者則須經核准。"},
+          {q:"匯出匯款作業中，若匯款用途涉及大陸地區，其申報及結匯規範相較一般匯款通常？",
+           opts:["完全相同不須額外注意","須留意兩岸人民關係條例等相關特別規範","一律禁止","免填申報書"], a:1,
+           ex:"對大陸地區之匯款除一般外匯法規外，尚需注意兩岸人民關係條例及相關主管機關規定的特別限制。"},
+          {q:"銀行受理匯出匯款申請時，下列何者非屬應確認之基本要項？",
+           opts:["匯款人身分與帳戶資料","受款人及其開戶銀行資料（含SWIFT/BIC碼）","受款人的信用評等分數","匯款金額與匯款性質"], a:2,
+           ex:"銀行需確認匯款人、受款人資料、金額及匯款性質是否合規，但無須取得受款人的信用評等分數。"},
+          {q:"匯出匯款如需辦理「退匯」（款項無法解付被國外退回），銀行處理時應？",
+           opts:["直接沒入退匯款項","依相關規定將退匯款項退還原匯款人並調整原申報紀錄","強制轉為外幣存款","忽略不處理"], a:1,
+           ex:"退匯款項應退還原申請人，並依規定調整或註銷原申報紀錄，避免結匯額度計算錯誤。"},
+        ]
+      },
+      {
+        id:"fx3", name:"匯入匯款作業",
+        qs:[
+          {q:"國外匯入匯款到達後，銀行通常以下列何種方式通知受款人？",
+           opts:["電話、書面或存摺入帳通知","僅能親自臨櫃告知","一律登報公告","不須通知，款項自動入帳即可"], a:0,
+           ex:"銀行收到匯入匯款後會依約定方式（電話、信函、簡訊或存摺入帳）通知受款人辦理結匯或解款手續。"},
+          {q:"匯入匯款解款方式中，若受款人選擇將外幣直接存入其外匯存款帳戶而不結售為新臺幣，稱為？",
+           opts:["結匯入帳","原幣入帳（存入外匯存款）","現金解付","退匯"], a:1,
+           ex:"受款人可選擇將匯入外幣直接存入外匯存款帳戶（原幣入帳），或辦理結匯轉為新臺幣入帳。"},
+          {q:"若匯入匯款之受款人與帳戶名義不符或資料有誤，銀行原則上應？",
+           opts:["逕行解付以免延誤","暫緩解付並洽詢匯款行或受款人釐清後始予處理","自動退匯不必通知","更改受款人姓名逕行入帳"], a:1,
+           ex:"受款人資料不符時應暫緩解付，聯繫匯款行或受款人查證，以符合防制洗錢與確認交易正確性的要求。"},
+          {q:"匯入匯款若金額達申報標準，受款人於結匯時同樣須填具？",
+           opts:["外匯收支或交易申報書","出口報單","信用狀申請書","保結書"], a:0,
+           ex:"不論匯出或匯入，只要結匯金額達等值新臺幣50萬元以上，均須填報外匯收支或交易申報書。"},
+          {q:"下列關於匯入匯款「光票」與「電匯匯入」的敘述，何者正確？",
+           opts:["光票匯入是憑實體票據託收或買入，電匯是憑電訊指示直接撥款，處理時效不同","兩者完全相同","光票一定比電匯快","電匯需要郵寄實體憑證"], a:0,
+           ex:"電匯匯入是銀行間以電訊直接撥款入帳，時效快；光票則需先辦理託收或由銀行先行墊付買入，等待國外解款行付款，時效較長。"},
+        ]
+      },
+      {
+        id:"fx4", name:"SWIFT／CNAPS",
+        qs:[
+          {q:"SWIFT系統的性質，下列敘述何者正確？",
+           opts:["是負責跨國資金最終清算的清算所","是全球銀行間傳遞標準化金融電文的通訊網路，本身不做資金清算","僅供台灣銀行間使用","只能傳遞信用狀相關電文"], a:1,
+           ex:"SWIFT（環球銀行金融電信協會）提供標準化電文傳遞服務，實際資金清算仍透過代理行帳戶或清算系統完成，SWIFT本身不做資金清算。"},
+          {q:"客戶匯款常見對應之SWIFT電文格式為？",
+           opts:["MT103","MT700","MT400","MT999"], a:0,
+           ex:"MT103為客戶匯款（Customer Credit Transfer）標準電文；MT700則用於信用狀開狀通知。"},
+          {q:"銀行識別碼SWIFT BIC Code的組成方式為？",
+           opts:["4碼銀行代碼＋2碼國家代碼＋2碼地區代碼（＋3碼分行代碼，選填）","純數字10碼","僅英文6碼","與IBAN碼相同格式"], a:0,
+           ex:"BIC碼由4碼銀行代碼、2碼國家代碼、2碼地區（城市）代碼組成8碼，加上選填3碼分行代碼可為11碼。"},
+          {q:"大陸地區銀行間人民幣清算系統CNAPS主要功能為？",
+           opts:["辦理大陸地區行內及跨行人民幣資金清算","是SWIFT的替代品，全球通用","僅限外幣現鈔調撥","是信用狀通知專用系統"], a:0,
+           ex:"CNAPS（中國現代化支付系統）為中國大陸境內銀行資金清算系統，處理人民幣跨行與行內清算。"},
+          {q:"銀行間匯款所用之MT202電文與客戶匯款MT103電文的差異在於？",
+           opts:["MT202用於銀行間資金撥轉（同業間），MT103用於客戶匯款指示","兩者完全相同","MT202專用於信用狀","MT103不能跨國使用"], a:0,
+           ex:"MT103是傳遞給付款行的客戶匯款指示；MT202則是銀行為完成清算，於同業間相互撥轉資金所用的電文。"},
+        ]
+      },
+      {
+        id:"fx5", name:"外幣現鈔與旅行支票",
+        qs:[
+          {q:"銀行買賣外幣現鈔的匯率相較同幣別的匯款匯率，通常會？",
+           opts:["完全相同","現鈔買賣價差較大，因涉及現鈔調運、保管等成本","現鈔一定比匯款便宜","無法比較"], a:1,
+           ex:"外幣現鈔涉及運送、保險、倉儲等額外成本，故現鈔買賣匯率價差通常大於匯款（電匯）匯率價差。"},
+          {q:"旅行支票（Traveler's Cheque）最大特色為？",
+           opts:["購買人於購買時簽名，兌領時須當面複簽以核對簽名","與現金一樣不需簽名","僅能於發行國使用","不能掛失"], a:0,
+           ex:"旅行支票須於購買時預簽（Countersign前），兌領時再當場複簽，銀行核對兩次簽名一致才付款，安全性較現鈔高。"},
+          {q:"旅行支票遺失時，持有人可辦理？",
+           opts:["無法掛失，視同現金遺失","向發行機構申請掛失止付並依規定申請補發","只能等到期日自動作廢","轉賣給他人"], a:1,
+           ex:"旅行支票遺失或被竊時，可持購買合約向發行機構申請掛失止付，並依相關規定申請補發，這是其優於現鈔之處。"},
+          {q:"銀行受理客戶結購外幣現鈔作為出國旅費，仍須留意？",
+           opts:["不受任何金額限制與規定","仍應依外匯相關規定辦理結匯申報（達申報標準者）","一律禁止結購現鈔","僅限公司行號才能結購"], a:1,
+           ex:"結購外幣現鈔仍屬結匯行為的一種，達申報標準金額者仍須依外匯收支或交易申報辦法辦理。"},
+          {q:"下列何者較不屬於銀行受理外幣現鈔買入時應留意的重點？",
+           opts:["辨識偽鈔","確認幣別與版別是否可流通","現鈔的印刷設計美觀程度","客戶身分確認（防制洗錢）"], a:2,
+           ex:"現鈔真偽辨識、可流通性判斷及客戶身分確認（AML）為重點，鈔票的印刷美觀與否非業務考量。"},
+        ]
+      },
+      {
+        id:"fx6", name:"光票買入與託收",
+        qs:[
+          {q:"「光票」（Clean Bill）係指？",
+           opts:["未附隨貨運單據（如提單、發票）之匯票或支票","一定要有提單隨附的匯票","僅指本票","限定為即期匯票"], a:0,
+           ex:"光票是不附隨商業單據（如提單、商業發票）的票據，如國外簽發的個人或公司支票，與跟單匯票（附貨運單據）相對。"},
+          {q:"銀行辦理光票「買入」與「託收」兩者最主要差異為？",
+           opts:["買入是銀行先行墊付款項給客戶，託收則待國外解款行實際付款後才撥款","兩者完全相同","託收速度較買入快","買入不須客戶簽署委任書"], a:0,
+           ex:"買入光票時銀行先墊款給客戶（承擔票據能否兌現之風險），託收則是等國外解款行實際解付後才將款項撥入客戶帳戶，風險由客戶承擔。"},
+          {q:"銀行買入光票後，若該票據遭國外解款行退票，通常銀行可如何處理？",
+           opts:["自行吸收損失不得追索","依約定向客戶追索已墊付之款項（含利息費用）","立即報警了事","轉為信用狀"], a:1,
+           ex:"買入光票時客戶通常需簽署委任契約，同意若票據退票，銀行得向客戶追索已墊款項及相關利息費用。"},
+          {q:"下列何者較可能屬於光票託收（Collection）的適用情形？",
+           opts:["客戶收到金額較大或信用不確定的國外個人支票，希望降低銀行墊款風險","客戶急需資金週轉，願意承擔票據退票的追索責任","客戶要求立即入帳不計息","以上皆非"], a:0,
+           ex:"當票據金額大或付款行信用不明確時，銀行傾向採託收方式，待實際收妥款項才撥付客戶，降低雙方風險。"},
+          {q:"辦理光票業務時，銀行審核的重點不包含？",
+           opts:["票據是否為所稱之光票（未附隨貨運單據）","背書是否連續、有無禁止背書轉讓之記載","付款行所在地及票據性質的風險評估","客戶去年度所得稅申報書內容"], a:3,
+           ex:"光票審核重點在票據本身的形式要件、背書及付款行風險，與客戶所得稅申報書無直接關聯。"},
+        ]
+      },
+      {
+        id:"fx7", name:"外匯存款與放款",
+        qs:[
+          {q:"關於外匯存款，下列敘述何者正確？",
+           opts:["在我國，外幣存款目前不適用中央存款保險之保障","外幣存款與新臺幣存款同樣受存保全額保障","外幣存款完全不能提前解約","外幣存款利率一律與新臺幣存款相同"], a:0,
+           ex:"依現行制度，中央存款保險僅保障新臺幣存款，外幣存款不在存保保障範圍內，銀行應向客戶充分揭露此風險。"},
+          {q:"外匯存款依存款期限可分為？",
+           opts:["外匯活期存款與外匯定期存款","僅有活期存款一種","僅限一年期定存","僅能以美元計價"], a:0,
+           ex:"外匯存款與新臺幣存款類似，可分為活期（隨時存取）與定期（約定期限、利率較高）兩大類，並可以多種外幣計價。"},
+          {q:"客戶提前解約外匯定期存款，通常銀行會如何處理利息？",
+           opts:["仍按原約定利率全額給付","依相關規定折算為較低利率（或活存利率）計息","不予計息也不退還本金","給付懲罰性負利率"], a:1,
+           ex:"提前解約定存通常會依銀行牌告的提前解約規定，改按較低利率（常參照活存利率）計算利息，本金照常退還。"},
+          {q:"外幣放款（Foreign Currency Loan）主要適用對象與用途通常為？",
+           opts:["有實際外幣資金需求者，如進出口廠商週轉或購料所需","僅限個人消費性貸款","一定要以新臺幣計價撥款","僅能用於購買不動產"], a:0,
+           ex:"外幣放款多提供有實質外幣需求的企業（如進出口廠商）作為週轉金或原物料採購資金，以避免匯率轉換風險。"},
+          {q:"外匯存款帳戶資金來源，下列何者最常見？",
+           opts:["結購外幣現鈔或外幣存款轉入","國外匯入款項未結售新臺幣而原幣存入","以上皆是","僅限國外匯入款項"], a:2,
+           ex:"外匯存款資金來源可以是客戶結購外幣存入，也可以是國外匯入款項選擇原幣入帳，兩者皆為常見情形。"},
+        ]
+      },
+      {
+        id:"fx8", name:"外匯交易申報與法規",
+        qs:[
+          {q:"我國外匯管理採行下列何種基本原則？",
+           opts:["完全自由化，無任何申報或限額規定","有條件的自由化：一定金額以下免申報、超過須申報，特定情形須核准","僅政府機關可辦理外匯","全面禁止外匯交易"], a:1,
+           ex:"我國採取管理式自由化：小額結匯免填申報書、達一定金額須申報，超過個人或公司年度累積結匯額度者則須經中央銀行核准。"},
+          {q:"下列何者屬於銀行辦理結匯時應特別注意之防制洗錢重點？",
+           opts:["確認客戶身分與資金來源合理性，留意可疑交易態樣","僅需核對客戶簽名即可","不需留意交易目的","外幣交易一律不必留意洗錢風險"], a:0,
+           ex:"銀行辦理結匯應落實客戶身分確認（KYC）、了解交易資金來源與用途合理性，並對可疑交易進行申報，以符合洗錢防制規範。"},
+          {q:"自然人（個人）辦理結匯之年度累積結匯金額限制，一般概念上是？",
+           opts:["無任何限制","訂有一定金額之年度累積限額，超過需經核准","與公司行號完全相同","僅限一次性交易金額限制，無年度累積概念"], a:1,
+           ex:"個人與公司行號分別訂有不同之年度累積結匯限額，超過限額之結匯需檢附相關文件經中央銀行核准後始得辦理。"},
+          {q:"外匯收支或交易申報書中，申報義務人所填報之「款項性質」目的為？",
+           opts:["供銀行及主管機關辨識該筆外匯資金之用途類別（如捐贈、投資、貿易等）","純粹是形式填寫，無實質意義","僅供銀行內部業績統計","與後續核准無關"], a:0,
+           ex:"款項性質欄位協助銀行及中央銀行辨識資金流向與交易性質，作為額度控管、統計分析及防制不法資金流動的依據。"},
+          {q:"下列何者非屬銀行辦理外匯業務應遵循之基本法規範疇？",
+           opts:["管理外匯條例","外匯收支或交易申報辦法","洗錢防制法","公司員工旅遊補助辦法"], a:3,
+           ex:"辦理外匯業務主要依循管理外匯條例、外匯收支或交易申報辦法及洗錢防制法等規範，員工旅遊補助辦法與外匯業務無關。"},
+        ]
+      },
+      {
+        id:"fx9", name:"其他外匯業務",
+        qs:[
+          {q:"OBU（國際金融業務分行）主要承作對象為？",
+           opts:["境內自然人之新臺幣存款","境外客戶（非居住民）之外幣存放款、匯兌等業務","僅限國內企業之新臺幣放款","僅能承作台幣定存"], a:1,
+           ex:"OBU（Offshore Banking Unit）依國際金融業務條例設立，主要服務境外法人、自然人客戶，承作外幣存放款、匯兌及相關業務。"},
+          {q:"銀行辦理外幣保單（外幣收付非投資型保單）相關資金收付業務時，性質上較接近？",
+           opts:["純粹的授信業務","外匯匯兌及外幣收付的延伸應用","證券承銷業務","與外匯業務完全無關"], a:1,
+           ex:"外幣保單保費收取與理賠給付涉及外幣資金收付，銀行或保險公司需透過外匯匯兌機制辦理相關收付作業。"},
+          {q:"衍生性外匯商品（如遠期外匯、換匯交易）主要功能為？",
+           opts:["提供客戶規避匯率波動風險或進行資產負債配置的避險工具","保證客戶穩賺不賠","與外匯業務無關的股票商品","僅限投機炒作使用"], a:0,
+           ex:"遠期外匯（Forward）、換匯（Swap）等商品主要功能是協助進出口廠商或投資人鎖定未來匯率、規避匯率波動風險。"},
+          {q:"銀行辦理「換匯交易」（FX Swap）時，通常同時包含？",
+           opts:["一筆即期交易與一筆方向相反的遠期交易","兩筆完全相同到期日、相同方向的交易","僅單一即期交易","僅單一遠期交易"], a:0,
+           ex:"換匯交易通常結合一筆即期外匯交易與一筆到期日不同、方向相反的遠期外匯交易，用於資金調度及避險。"},
+          {q:"下列何者較屬於「其他外匯業務」中常見的衍生服務？",
+           opts:["外幣保單資金收付、換匯換利（CCS）、遠期外匯等","僅限傳統匯出入匯款","僅限現鈔買賣","僅限光票託收"], a:0,
+           ex:"除基本匯兌業務外，銀行常延伸辦理外幣保單收付、遠期外匯、換匯換利（Cross Currency Swap）等衍生性外匯相關服務。"},
+        ]
+      },
+    ]
+  },
+  trade: {
+    label: "進出口外匯業務",
+    sub: "80題／90分鐘　－　信用狀・單據・押匯・託收・保證・貿易條件",
+    chapters: [
+      {
+        id:"tr1", name:"信用狀概念與當事人",
+        qs:[
+          {q:"信用狀交易中，「開狀申請人」（Applicant）通常是指？",
+           opts:["進口商，向銀行申請開發信用狀者","出口商","通知銀行","保兌銀行"], a:0,
+           ex:"開狀申請人（Applicant）即進口商，委託開狀銀行以其信用開發信用狀，作為對出口商付款的保證。"},
+          {q:"信用狀之「受益人」（Beneficiary）是指？",
+           opts:["有權依信用狀條款提示單據要求付款之人，通常為出口商","一定是開狀銀行","開狀申請人本人","一定是保險公司"], a:0,
+           ex:"受益人即信用狀所指定、有權依約定條件提示單據請求付款的一方，通常就是出口商（賣方）。"},
+          {q:"信用狀交易之「開狀銀行」（Issuing Bank）的主要責任為？",
+           opts:["依信用狀條款，對符合條款之單據負獨立付款責任","僅負責通知信用狀內容，不負付款責任","只負責運送貨物","僅負責保險理賠"], a:0,
+           ex:"開狀銀行一旦開狀，即負有依信用狀條款、對相符提示（Complying Presentation）獨立付款的確定責任，與買賣雙方基礎交易無關。"},
+          {q:"信用狀的基本性質，下列敘述何者正確？",
+           opts:["信用狀是獨立於買賣契約的單據交易，銀行只審查單據表面是否相符，不涉入貨物實際狀況","信用狀等同買賣契約本身","銀行須派人檢驗貨物品質","信用狀無須任何單據即可付款"], a:0,
+           ex:"信用狀交易的核心原則是「單據交易」與「獨立性原則」：銀行僅就單據表面是否相符做審查，不介入買賣雙方基礎契約的實際履行爭議。"},
+          {q:"下列何者不是信用狀交易的基本當事人？",
+           opts:["開狀申請人","受益人","開狀銀行","報關行"], a:3,
+           ex:"報關行負責貨物通關作業，屬於貿易流程中的服務提供者，並非信用狀本身的當事人（當事人為申請人、受益人、開狀行等）。"},
+        ]
+      },
+      {
+        id:"tr2", name:"UCP600與國際慣例",
+        qs:[
+          {q:"目前信用狀交易最常援引之國際商會（ICC）規則為？",
+           opts:["UCP600","Incoterms 2000","URC322","ISO 9001"], a:0,
+           ex:"UCP600（跟單信用狀統一慣例，2007年版）為目前信用狀交易最廣泛援引之國際規則。"},
+          {q:"ISBP（國際標準銀行實務）的功能是？",
+           opts:["補充說明UCP600如何實際審核單據的操作準則","取代UCP600成為新規則","專門規範海運提單格式","與信用狀審單無關"], a:0,
+           ex:"ISBP是國際商會發布，用以補充、具體化UCP600在單據審核上實務操作細節的指引，協助審單人員判斷單據是否相符。"},
+          {q:"依UCP600規定，開狀銀行審核單據之合理期間原則上為收到單據翌日起最長？",
+           opts:["3個銀行營業日","5個銀行營業日","10個銀行營業日","30個銀行營業日"], a:1,
+           ex:"UCP600規定銀行應於收到單據翌日起最多5個銀行營業日內，決定接受或拒付單據，此為業界重要基本規範。"},
+          {q:"UCP600的性質屬於？",
+           opts:["具強制拘束力之國際條約","國際商會制定之慣例規則，須經信用狀當事人約定援引始適用","僅適用於歐盟國家的法律","台灣的國內法律"], a:1,
+           ex:"UCP600本質上是國際商會（ICC）制定的慣例規則，非強制性法律，須由信用狀當事人於信用狀中明示援引適用，才具拘束力。"},
+          {q:"URC522主要規範的業務範疇為？",
+           opts:["跟單信用狀","託收（Collection）業務","貿易條件解釋","銀行保證函"], a:1,
+           ex:"URC522（託收統一規則）是國際商會制定，專門規範D/P、D/A等託收業務的國際慣例。"},
+        ]
+      },
+      {
+        id:"tr3", name:"信用狀開狀與修改",
+        qs:[
+          {q:"信用狀一經開發後，若開狀申請人欲修改信用狀條款，原則上須？",
+           opts:["申請人單方通知即可生效","經開狀銀行、受益人（及保兌銀行如有）三方同意始生效","無須受益人同意即可逕行修改","僅通知銀行備查即可"], a:1,
+           ex:"信用狀修改須經開狀銀行、受益人（若有保兌銀行亦需其同意）共同同意，才能對各方發生拘束力，體現信用狀不可撤銷的特性。"},
+          {q:"目前國際貿易中，信用狀類型絕大多數屬於？",
+           opts:["可撤銷信用狀（Revocable L/C）","不可撤銷信用狀（Irrevocable L/C）","口頭信用狀","無記名信用狀"], a:1,
+           ex:"UCP600已不再規範可撤銷信用狀，實務上信用狀若未另行敘明，均視為不可撤銷信用狀（Irrevocable），保障受益人權益。"},
+          {q:"開狀銀行開發信用狀前，通常會就申請人的下列何者進行徵信與額度評估？",
+           opts:["信用狀況與履約能力","貨物產地的天氣狀況","出口商員工人數","進口國的匯率長期預測"], a:0,
+           ex:"開狀銀行開狀等同對申請人提供一種授信（信用狀墊款風險），故開狀前須評估申請人信用狀況及核給信用狀額度。"},
+          {q:"信用狀修改書中若載明「除非受益人於一定期限內表示拒絕，否則視為同意」，此種做法依UCP600原則上？",
+           opts:["完全符合UCP600規定的默示同意機制","UCP600並未承認以沉默視為同意，實務上仍建議受益人明示表示是否接受修改","與受益人的態度無關","此類條款一律無效不得記載"], a:1,
+           ex:"UCP600原則上不承認以沉默作為同意修改的方式，受益人應以明示方式（提示相符單據或另行通知）表示是否接受修改。"},
+          {q:"信用狀申請人向銀行申請開狀時，通常須簽署下列何種文件以約定雙方權利義務？",
+           opts:["開狀約定書（開狀申請書）","出口報單","提貨單","B/L背書同意書"], a:0,
+           ex:"申請人須填具開狀申請書並簽署開狀約定書，明訂授信額度動用、擔保、墊款清償等雙方權利義務。"},
+        ]
+      },
+      {
+        id:"tr4", name:"信用狀轉讓與背對背信用狀",
+        qs:[
+          {q:"可轉讓信用狀（Transferable L/C）依UCP600規定，除信用狀另有約定外，原則上可轉讓次數為？",
+           opts:["可無限次轉讓","僅可轉讓一次（但可分割轉讓給多位第二受益人）","僅能轉讓給開狀申請人","一律禁止轉讓"], a:1,
+           ex:"依UCP600第38條，可轉讓信用狀除非另有約定，原則上只能轉讓一次；但若允許分批裝運，可將金額分割轉讓給多個第二受益人。"},
+          {q:"信用狀要成為可轉讓信用狀，必須？",
+           opts:["由開狀銀行於信用狀上明示記載「可轉讓」（Transferable）字樣","僅口頭約定即可","任何信用狀皆自動視為可轉讓","僅受益人單方宣告即可轉讓"], a:0,
+           ex:"信用狀須經開狀銀行於信用狀條款中明確記載「Transferable」字樣，才具備可轉讓性質，未載明則不可轉讓。"},
+          {q:"「背對背信用狀」（Back-to-Back L/C）與可轉讓信用狀的主要差異為？",
+           opts:["背對背信用狀是中間商以原信用狀為基礎，另向銀行申請開立一張全新的第二張信用狀給供應商","兩者完全相同","背對背信用狀不需要任何原信用狀存在","背對背信用狀僅適用於進口業務"], a:0,
+           ex:"背對背信用狀是中間商以其收到的第一張（母）信用狀為擔保基礎，另行申請開立一張獨立的新信用狀給實際供應商，兩張信用狀各自獨立。"},
+          {q:"辦理信用狀轉讓時，第二受益人提示單據後，通常由何者負責將單據替換為第一受益人（中間商）之發票等單據？",
+           opts:["轉讓銀行（Transferring Bank）","開狀申請人自行處理","進口地海關","保險公司"], a:0,
+           ex:"轉讓銀行受理轉讓業務，於第二受益人提示單據後，協助將發票、匯票等單據替換為第一受益人資料，再轉送開狀銀行。"},
+          {q:"可轉讓信用狀轉讓時，第一受益人（中間商）通常會希望隱藏下列何項資訊，以避免供應商與買方直接接觸？",
+           opts:["實際供應商與最終買方的聯繫資料","貨物品名","信用狀號碼","裝運港口"], a:0,
+           ex:"中間商運用可轉讓信用狀的重要目的之一，是希望透過轉讓銀行替換單據，避免供應商與最終買方直接接觸而繞過中間商。"},
+        ]
+      },
+      {
+        id:"tr5", name:"信用狀通知與保兌",
+        qs:[
+          {q:"「通知銀行」（Advising Bank）的責任範圍為？",
+           opts:["僅負責合理審慎地核對信用狀表面真實性後將信用狀轉交受益人，不負付款保證責任","與開狀銀行負相同的付款保證責任","須代開狀銀行墊付全部貨款","須負責檢驗貨物"], a:0,
+           ex:"通知銀行僅需以合理注意核對信用狀表面真實性並轉交受益人，並不因此承擔付款保證責任，此為其與保兌銀行的關鍵差異。"},
+          {q:"「保兌銀行」（Confirming Bank）與通知銀行最大不同在於？",
+           opts:["保兌銀行對相符提示額外承擔與開狀銀行相同的確定付款責任","保兌銀行只負責轉遞信用狀","保兌銀行不需審核單據","保兌銀行只服務進口商"], a:0,
+           ex:"保兌銀行除轉遞信用狀外，另加上自身對受益人相符提示的確定付款保證，等於為開狀銀行的信用加上一層保障，通常用於開狀銀行信用風險較高時。"},
+          {q:"受益人為何有時會要求信用狀須經第三家銀行「保兌」？",
+           opts:["對開狀銀行所在國家或該行本身信用風險有疑慮，希望取得額外付款保障","單純為了增加手續費支出","法律強制規定所有信用狀都須保兌","為了縮短交貨時間"], a:0,
+           ex:"當受益人對開狀銀行所在國政治、外匯管制風險或該行信用有疑慮時，會要求信用狀加保兌，由保兌銀行提供額外的付款保證。"},
+          {q:"通知銀行若收到信用狀後，經核對認為無法確認其表面真實性，依UCP600原則上應如何處理？",
+           opts:["仍應逕行通知受益人但不負任何責任","可選擇不通知，惟應儘速告知開狀銀行其無法確認真實性","私自更改信用狀內容後通知","直接退回不做任何說明"], a:1,
+           ex:"通知銀行若無法確認信用狀表面真實性，可選擇不予通知，但應儘速告知傳達該信用狀的銀行（通常為開狀銀行）此一情形。"},
+          {q:"信用狀通知費用（Advising Fee）原則上係由何者負擔？",
+           opts:["依信用狀費用條款約定，若未特別約定則慣例上常由受益人負擔","一律由開狀銀行吸收","一律由保險公司負擔","一律免收"], a:0,
+           ex:"信用狀相關費用負擔依信用狀條款約定為準，若未特別約定各項費用歸屬，實務慣例上通知費用常由受益人負擔。"},
+        ]
+      },
+      {
+        id:"tr6", name:"擔保提貨與副提單背書",
+        qs:[
+          {q:"「擔保提貨」（Shipping Guarantee）主要適用於下列何種情形？",
+           opts:["貨物已到達目的港，但正本提單等單據尚未寄達，進口商急需提領貨物","貨物尚未裝船","信用狀尚未開發","出口商尚未生產貨物"], a:0,
+           ex:"擔保提貨適用於貨物已到港但正本單據（如提單）因郵寄等原因尚未送達，進口商為避免延滯費損失，經銀行擔保先行提貨的機制。"},
+          {q:"辦理擔保提貨時，通常由何者共同簽署擔保提貨書向船公司提出？",
+           opts:["開狀申請人與開狀銀行共同簽署","僅受益人單獨簽署","僅船公司單方開立","僅保險公司簽署"], a:0,
+           ex:"擔保提貨書通常由開狀申請人（進口商）與開狀銀行共同簽署，由銀行提供信用擔保，交船公司憑以放貨。"},
+          {q:"「副提單背書」（Endorsement on Duplicate B/L）的適用情境與擔保提貨類似，主要差異在於？",
+           opts:["副提單背書適用於進口商已先取得一份副本提單（非正本）之情形，經銀行背書後憑以提貨","副提單背書完全不需要銀行參與","副提單背書僅適用於空運","兩者完全相同無任何差異"], a:0,
+           ex:"副提單背書是進口商手上已持有一份副本（Duplicate）提單，經開狀銀行在其上背書確認後，持向船公司辦理提貨，作法與擔保提貨類似但單據基礎不同。"},
+          {q:"銀行辦理擔保提貨後，待正本單據寄達，銀行應如何處理？",
+           opts:["向船公司或其代理收回原擔保提貨書，並以正本提單換回","將正本單據銷毀","不需再處理","要求受益人重新出貨"], a:0,
+           ex:"正本單據寄達後，銀行應協助以正本提單向船公司換回原先簽發的擔保提貨書，解除銀行的或有保證責任。"},
+          {q:"擔保提貨對開狀銀行而言，主要承擔的風險是？",
+           opts:["若嗣後正本單據與實際貨物或先前擔保內容不符，銀行仍需依擔保提貨書內容負保證責任","毫無風險","風險完全轉嫁給受益人","風險完全轉嫁給船公司"], a:0,
+           ex:"銀行簽署擔保提貨書即對船公司提供保證，即便日後單據出現瑕疵或爭議，銀行仍須依擔保提貨書內容承擔保證責任，故通常會要求申請人提供十足擔保。"},
+        ]
+      },
+      {
+        id:"tr7", name:"運送單據與提單",
+        qs:[
+          {q:"「已裝船提單」（Shipped/On Board B/L）與「備運提單」（Received for Shipment B/L）的差異為？",
+           opts:["已裝船提單證明貨物已實際裝上指定船舶，備運提單僅證明貨物已收到待裝船","兩者意義完全相同","備運提單效力優於已裝船提單","備運提單一定比已裝船提單金額高"], a:0,
+           ex:"已裝船提單載明貨物已確實裝載於指定船舶上，銀行接受度較高；備運提單僅表示貨物已由船公司收妥待裝，除非信用狀另有允許，一般銀行較不接受。"},
+          {q:"「可轉讓提單」（Order B/L）與「記名式提單」（Straight B/L）的差別在於？",
+           opts:["Order B/L可經背書轉讓，Straight B/L僅記名受貨人可提貨，原則上不可轉讓","兩者完全相同","Straight B/L可自由轉讓","Order B/L不可背書"], a:0,
+           ex:"Order B/L以「憑指示」方式簽發，可透過背書自由轉讓物權；Straight B/L直接記載特定受貨人姓名，原則上不具流通轉讓性。"},
+          {q:"信用狀項下若未特別約定，銀行通常較偏好接受下列何種提單以確保物權可流通？",
+           opts:["Order B/L（可轉讓、可背書）","Straight B/L（記名式）","Sea Waybill（海運貨單）","以上皆可，無任何差異"], a:0,
+           ex:"為確保銀行對貨物擁有擔保物權且可流通轉讓，信用狀項下多要求提示Order B/L（尤其是「憑開狀銀行指示」抬頭），而非不可轉讓的記名式提單。"},
+          {q:"提單上的「清潔」（Clean）記載是指？",
+           opts:["貨物或包裝外觀未有瑕疵註記","提單紙張本身乾淨無汙損","船公司名稱清楚可辨","以上皆是"], a:0,
+           ex:"清潔提單（Clean B/L）指提單上未有關於貨物或包裝外觀有瑕疵的附加註記，信用狀交易通常要求提示清潔提單。"},
+          {q:"空運提單（Air Waybill, AWB）與海運提單相比，最大不同在於？",
+           opts:["空運提單本質上為不可轉讓之運送收據，非物權憑證","空運提單一定可自由轉讓","兩者法律性質完全相同","空運提單無須記載受貨人"], a:0,
+           ex:"空運提單原則上是不可轉讓的運送收據，並非如海運Order B/L般具有物權證券性質，銀行在信用狀項下審核時需特別留意此差異。"},
+        ]
+      },
+      {
+        id:"tr8", name:"匯票、發票與其他單據",
+        qs:[
+          {q:"即期匯票（Sight Draft）與遠期匯票（Usance Draft）的差異為？",
+           opts:["即期匯票見票即須付款，遠期匯票約定於未來一定期日或期間付款","兩者付款時間相同","遠期匯票不能背書","即期匯票才可作為押匯單據"], a:0,
+           ex:"即期匯票要求付款人見票（提示）即予付款；遠期匯票則約定於未來特定到期日或提示後若干天付款，常見於分期或延遲付款交易。"},
+          {q:"信用狀項下匯票的「付款人」（Drawee）通常為？",
+           opts:["依信用狀約定，可能為開狀銀行或指定銀行","一定是出口商自己","一定是船公司","一定是保險公司"], a:0,
+           ex:"信用狀項下匯票之付款人依信用狀約定而定，可能是開狀銀行本身，亦可能為信用狀指定之其他付款銀行。"},
+          {q:"商業發票（Commercial Invoice）上所載金額、貨物描述原則上應？",
+           opts:["與信用狀條款完全相符，不得有實質性不一致","可與信用狀內容任意不同","不需與信用狀對照","僅需與提單一致，不需與信用狀對照"], a:0,
+           ex:"依UCP600規定，商業發票上的貨物描述須與信用狀所載相符（不要求逐字相同但不得實質不一致），金額也不得超逾信用狀授權範圍。"},
+          {q:"保險單據（Insurance Document）於信用狀交易中，其投保金額通常至少須為？",
+           opts:["發票金額的110%（除非信用狀另有約定）","發票金額的50%","固定為新臺幣10萬元","無最低金額要求"], a:0,
+           ex:"依UCP600慣例，除信用狀另有規定外，保險投保金額至少應為CIF或CIP價金的110%，以涵蓋預期利潤等損失。"},
+          {q:"包裝單（Packing List）的主要功能為？",
+           opts:["詳列貨物之包裝方式、件數、毛重淨重等資訊，供收貨人及海關核對","替代提單作為物權憑證","替代商業發票作為請款依據","僅供銀行內部歸檔，無實質功能"], a:0,
+           ex:"包裝單詳細列出貨物包裝件數、規格、重量等資訊，作為受貨人驗貨及海關查驗的重要參考文件，但不具物權憑證效力。"},
+        ]
+      },
+      {
+        id:"tr9", name:"出口押匯",
+        qs:[
+          {q:"「出口押匯」（Negotiation）的意義為？",
+           opts:["出口商將信用狀項下單據交押匯銀行，銀行先行墊付款項給出口商，取得單據並向開狀銀行求償","出口商直接向進口商收取現金","銀行代出口商生產貨物","與信用狀業務無關"], a:0,
+           ex:"出口押匯是押匯銀行審核出口商提示的信用狀項下單據無誤後，先行墊付貨款予出口商，再持單據向開狀銀行請求償還，本質上是一種融資。"},
+          {q:"押匯銀行受理出口押匯時，若發現單據存在瑕疵（Discrepancy），通常可選擇之處理方式不包括？",
+           opts:["改採託收方式（Collection Basis）送單，待開狀銀行付款後再撥款給出口商","要求出口商修改單據使其相符後再提示","逕行押匯但保留追索權（With Recourse）並告知瑕疵","保證瑕疵單據一定會被開狀銀行接受，可全額墊款且不留追索權"], a:3,
+           ex:"單據有瑕疵時，銀行無法保證開狀銀行必然接受，通常會採保留追索權押匯、改為託收，或請客戶修正單據，而非無條件保證墊款不留追索權。"},
+          {q:"信用狀交易中「善意執有人」（Bona Fide Holder）原則，主要保障？",
+           opts:["善意且無過失取得單據的押匯銀行，得對開狀銀行主張付款，即便基礎交易另有爭議","保障開狀申請人可任意拒付","保障進口商可退貨","與押匯銀行無關"], a:0,
+           ex:"押匯銀行若係善意且依規定審單後付款，即成為善意執有人，開狀銀行原則上不得以買賣雙方基礎交易糾紛為由拒絕對押匯銀行付款，此即信用狀獨立性原則的延伸。"},
+          {q:"出口押匯核准與否，銀行主要審核依據為？",
+           opts:["單據表面是否與信用狀條款及UCP600相符","出口商過去半年的股價表現","進口國的觀光人數","貨物顏色是否鮮豔"], a:0,
+           ex:"押匯核准的核心在於單據審核：單據表面內容須與信用狀條款相符，且彼此間不得互相牴觸，並符合UCP600相關規定。"},
+          {q:"若開狀銀行嗣後對押匯銀行主張單據不符而拒付，押匯銀行對出口商的求償權，通常取決於？",
+           opts:["原押匯時是否為「保留追索權」（With Recourse）方式墊款","與押匯方式無關，一律不得追索","與押匯方式無關，一律可追索","僅取決於出口商的公司規模"], a:0,
+           ex:"若押匯銀行原先係以保留追索權方式墊款，開狀銀行拒付時，銀行即可向出口商追索已墊付的款項及相關利息費用。"},
+        ]
+      },
+      {
+        id:"tr10", name:"進出口託收（D/P・D/A）",
+        qs:[
+          {q:"「付款交單」（D/P, Documents against Payment）的意義為？",
+           opts:["進口商須先付清票款，代收銀行才將貨運單據交付給進口商","進口商簽名承兌後即可先取得單據","無須任何條件即可取得單據","僅適用於信用狀交易"], a:0,
+           ex:"D/P是託收方式之一：進口商（付款人）須先向代收銀行支付票款，銀行才會將貨運單據（如提單）交付進口商辦理提貨。"},
+          {q:"「承兌交單」（D/A, Documents against Acceptance）的意義為？",
+           opts:["進口商在遠期匯票上簽名承兌後，即可先取得單據，到期日再付款","進口商須先付款才能取得單據，與D/P相同","僅適用於即期匯票","出口商無須承擔任何風險"], a:0,
+           ex:"D/A是進口商於遠期匯票上簽名承兌，承諾到期付款後，代收銀行即先行交付單據供其提貨，出口商需承擔進口商到期是否確實付款的信用風險。"},
+          {q:"相較信用狀交易，託收（D/P、D/A）交易中出口商所承擔的風險通常？",
+           opts:["較高，因為銀行不對付款負獨立擔保責任，付款與否取決於進口商信用","較低，因為銀行提供付款保證","完全相同","出口商完全無風險"], a:0,
+           ex:"託收交易中，代收銀行（及託收銀行）僅負責依指示處理單據及收款事宜，並不對進口商是否付款提供擔保，故出口商承擔的信用風險高於信用狀交易。"},
+          {q:"託收業務中的「託收銀行」（Remitting Bank）與「代收銀行」（Collecting Bank）分別是指？",
+           opts:["託收銀行為出口商所在地受託辦理託收之銀行，代收銀行為進口商所在地負責向進口商收款交單之銀行","兩者為同一家銀行的不同名稱","代收銀行一定在出口地","託收銀行一定在進口地"], a:0,
+           ex:"出口商將單據交予其往來銀行（託收銀行）辦理託收，託收銀行再委託進口地銀行（代收銀行）向進口商提示單據收款或求其承兌。"},
+          {q:"URC522規定，代收銀行對於進口商遲不付款或不承兌之單據，原則上應？",
+           opts:["依託收指示辦理（如作成拒絕證書、退還單據等），代收銀行本身不負保證付款責任","自動代為墊付貨款","逕行沒收單據作為己有","強制要求進口商付款"], a:0,
+           ex:"依URC522，代收銀行僅為受託執行單據處理，若進口商拒付或拒絕承兌，代收銀行應依託收指示辦理後續處理（如通知託收銀行、作成拒絕證書等），本身不承擔付款保證責任。"},
+        ]
+      },
+      {
+        id:"tr11", name:"外幣保證（銀行保證函）",
+        qs:[
+          {q:"「押標保證函」（Bid Bond）的主要功能為？",
+           opts:["保證投標廠商得標後將依約簽訂合約及提供履約保證，若違反則保證銀行須賠付","保證出口商貨物品質","保證匯率不會波動","保證進口商一定付款"], a:0,
+           ex:"押標保證函用於招標程序，保證得標廠商會依約簽約並提供後續履約保證，若得標後反悔或未依約辦理，受益人可請求保證銀行賠付一定金額。"},
+          {q:"「履約保證函」（Performance Bond）的主要功能為？",
+           opts:["保證承攬廠商依約履行工程或供貨義務，若違約則由保證銀行賠付一定金額予受益人","保證廠商永遠不會違約","取代買賣契約本身","僅適用於信用狀交易"], a:0,
+           ex:"履約保證函保障業主（受益人），若承攬廠商未依契約履行義務，業主得憑保證函向保證銀行請求一定金額之賠付，作為違約救濟。"},
+          {q:"「預付款保證函」（Advance Payment Bond）通常用於？",
+           opts:["買方先支付一筆預付款給賣方，保證函確保若賣方未依約履行，該預付款得以獲得返還","賣方要求買方提供保證以取得貨款","與預付款無關的一般保證","僅適用於進口報關"], a:0,
+           ex:"當買方依約先支付部分預付款給賣方時，可要求賣方提供銀行開立的預付款保證函，保障若賣方未依約履行交貨義務，預付款仍可請求銀行返還。"},
+          {q:"銀行保證函（Bank Guarantee）常見援引之國際商會規則為？",
+           opts:["URDG758","UCP600","Incoterms 2020","ISBP821"], a:0,
+           ex:"URDG758（見索即付保證統一規則）是國際商會制定，專門規範見索即付保證函（Demand Guarantee）業務的國際規則。"},
+          {q:"「見索即付保證」（Demand Guarantee）的付款特性為？",
+           opts:["受益人只需依保證函條款提出書面請求（及約定文件），保證銀行原則上即應付款，不須先證明對方確實違約","須先經法院判決確定違約才能請求付款","與信用狀完全相同不需任何單據","保證銀行可自行認定是否違約後拒絕付款"], a:0,
+           ex:"見索即付保證的特色是「先付款、後爭議」：受益人只要依保證函條款提出符合形式的請求，保證銀行原則上即須付款，實質違約與否留待另行爭訟解決。"},
+        ]
+      },
+      {
+        id:"tr12", name:"貿易條件 Incoterms",
+        qs:[
+          {q:"依Incoterms 2020，「FOB」（Free On Board）條件下，貨物風險於何時由賣方移轉買方？",
+           opts:["貨物於裝運港裝載上指定船舶時","貨物運抵買方倉庫時","簽訂買賣契約時","貨物通過買方國海關時"], a:0,
+           ex:"FOB條件下，賣方負責將貨物裝載上船，風險於貨物裝載上指定船舶（On Board）那一刻起，由賣方移轉給買方。"},
+          {q:"「CIF」（Cost, Insurance and Freight）條件下，賣方的義務包括？",
+           opts:["負擔運費及保險費至目的港，但貨物風險仍於裝運港裝船時移轉買方","賣方負責到買方倉庫為止的一切風險","買方須自行負擔運費及保險費","賣方無須安排保險"], a:0,
+           ex:"CIF條件下賣方須負擔至目的港的運費及最低保險，但風險移轉時點與FOB相同，仍是貨物於裝運港裝載上船時起由賣方移轉給買方，費用與風險移轉點是分開的概念。"},
+          {q:"「EXW」（Ex Works，工廠交貨）條件下，賣方義務範圍為？",
+           opts:["僅需於其營業處所或指定地點將貨物交由買方處置，其後一切運送、通關、風險均由買方負責","賣方須負責運送到買方國家","賣方須負責目的地通關","賣方須負擔全程保險"], a:0,
+           ex:"EXW是賣方義務最輕的貿易條件，賣方只需在約定地點將貨物交由買方處置即完成交貨義務，後續出口通關、運送、保險及風險均由買方承擔。"},
+          {q:"「DDP」（Delivered Duty Paid）條件下，賣方義務範圍為？",
+           opts:["賣方需負責將貨物運至目的地並完成進口通關、繳納關稅後交付買方，義務範圍最大","賣方僅需交貨至出口港","買方需自行辦理進口通關及繳稅","與EXW相同"], a:0,
+           ex:"DDP是賣方承擔義務最重的條件之一，賣方須負責將貨物運送至約定目的地，並完成進口通關、繳納關稅後交付買方，買方幾乎不需處理任何運送及通關事宜。"},
+          {q:"Incoterms貿易條件主要規範的內容為？",
+           opts:["買賣雙方在貨物運送過程中的風險移轉點、費用負擔及部分義務劃分，不涉及所有權移轉或付款方式","規定信用狀的付款期限","規定應採用何種匯率","規定進出口關稅稅率"], a:0,
+           ex:"Incoterms主要規範買賣雙方就貨物運送、通關等費用與風險如何劃分及移轉，並不處理貨物所有權移轉、付款方式或適用法律等其他契約議題。"},
+        ]
+      },
+      {
+        id:"tr13", name:"拒付與單據瑕疵",
+        qs:[
+          {q:"依UCP600規定，開狀銀行若認定單據不符，擬拒絕接受單據時，應於收到單據翌日起最長幾個銀行營業日內，以單一通知方式一次列明全部瑕疵並通知提示人？",
+           opts:["3個銀行營業日","5個銀行營業日","7個銀行營業日","15個銀行營業日"], a:1,
+           ex:"UCP600規定開狀銀行審單並決定是否拒付的最長期間為收到單據翌日起5個銀行營業日，逾期未依規定發出拒付通知者，即喪失主張單據不符的權利。"},
+          {q:"開狀銀行的拒付通知（Notice of Refusal）依UCP600應載明之內容不包括？",
+           opts:["敘明其拒絕接受單據","列明構成拒絕之全部瑕疵","說明其如何處置該單據（如留存候指示、退還等）","要求受益人立即降價出售貨物"], a:3,
+           ex:"拒付通知須敘明拒絕接受、列明全部瑕疵，並說明單據處置方式（如留待提示人指示、退還提示人、依先前指示處理等），要求降價出售貨物並非拒付通知的必要記載事項。"},
+          {q:"若開狀銀行未於UCP600規定期限內發出符合規定之拒付通知，其法律效果為？",
+           opts:["視為喪失主張單據不符之權利，須依信用狀條款履行付款義務","對受益人完全沒有影響","可事後隨時再主張拒付","單據自動視為無效"], a:0,
+           ex:"逾期未依規定發出拒付通知，開狀銀行即喪失以單據不符為由拒絕付款的權利，此為UCP600保障受益人及押匯銀行權益的重要機制。"},
+          {q:"下列何者屬於實務上常見的單據瑕疵態樣？",
+           opts:["提單裝船日期逾信用狀規定之最遲裝運日","貨物顏色與樣品略有差異","出口商員工休假","匯率當日波動"], a:0,
+           ex:"提單裝船日期逾信用狀規定的最遲裝運日、單據間資料不一致、提示逾信用狀有效期或逾提示期限等，均屬常見的單據瑕疵。"},
+          {q:"單據雖有瑕疵，但若開狀申請人願意接受並指示開狀銀行付款，此情形稱為？",
+           opts:["瑕疵之免除／申請人放棄瑕疵（Waiver of Discrepancy）","單據自動變為完全相符","開狀銀行必須拒絕付款","與UCP600規定牴觸而無效"], a:0,
+           ex:"即便單據存在瑕疵，若開狀申請人同意放棄（Waive）該瑕疵並指示銀行付款，開狀銀行仍可依申請人指示對外付款，此稱為瑕疵之免除。"},
+        ]
+      },
+      {
+        id:"tr14", name:"遠期信用狀賣斷（Forfaiting）",
+        qs:[
+          {q:"「遠期信用狀賣斷」（Forfaiting）的基本概念為？",
+           opts:["出口商將經開狀銀行承兌或確認付款之遠期信用狀債權，以無追索權方式賣斷給銀行，提前取得資金","出口商將貨物直接賣給銀行","僅適用於即期信用狀","銀行對出口商保留完全追索權"], a:0,
+           ex:"Forfaiting是出口商將遠期信用狀項下、經開狀銀行承兌或確認付款的債權，以「無追索權」（Without Recourse）方式讓售給銀行，提前取得現金，日後若進口地開狀銀行不付款，銀行不得再向出口商追索。"},
+          {q:"Forfaiting交易中，承作銀行的最大風險來自？",
+           opts:["開狀銀行到期是否確實付款的信用風險及其所在國家風險","出口商是否準時出貨的風險","貨物品質瑕疵風險","匯率每日小幅波動風險"], a:0,
+           ex:"由於承作Forfaiting的銀行放棄對出口商的追索權，其最終風險完全落在開狀銀行到期能否付款的信用風險，以及開狀銀行所在國家的政治、外匯風險。"},
+          {q:"相較於「保留追索權押匯」，Forfaiting對出口商的優勢為？",
+           opts:["出口商取得資金後，即使開狀銀行日後不付款，也無需退還已收取之款項","出口商仍須承擔開狀銀行不付款的全部風險","手續費一定比押匯低","僅能適用於即期信用狀"], a:0,
+           ex:"Forfaiting最大優勢是「無追索權」，出口商一旦取得賣斷價金，即便日後開狀銀行違約不付款，出口商也無須退還已收款項，等於將信用風險完全移轉給承作銀行。"},
+          {q:"Forfaiting通常適用於下列何種交易型態？",
+           opts:["金額較大、付款期限較長之遠期信用狀或經承兌之遠期票據交易","僅適用於現金交易","僅適用於即期匯票且金額小的交易","僅適用於國內交易"], a:0,
+           ex:"Forfaiting多用於中大型金額、付款期限較長（如數月至數年）之遠期信用狀或銀行承兌票據，透過賣斷取得長期應收帳款的即期資金。"},
+          {q:"承作Forfaiting的銀行決定是否受理及計價（貼現率），主要考量因素為？",
+           opts:["開狀銀行之信用評等及所在國家風險評等","出口商的產品是否暢銷","進口商的員工人數","裝運港口的天氣"], a:0,
+           ex:"由於承作銀行承擔的是開狀銀行到期付款的風險，評估重點在開狀銀行本身的信用評等，以及其所在國家的政治與外匯管制風險，並據以決定貼現率。"},
+        ]
+      },
+      {
+        id:"tr15", name:"應收帳款承購 Factoring",
+        qs:[
+          {q:"應收帳款承購業務（Factoring）的基本架構為？",
+           opts:["出口商將其對進口商之應收帳款債權讓與承購商（Factor），取得資金融通及相關管理服務","出口商將貨物直接售予承購商","僅適用於信用狀交易，不適用D/A、O/A交易","承購商僅提供資訊服務不涉及資金融通"], a:0,
+           ex:"Factoring是出口商將其在O/A（記帳）或D/A等付款方式下對進口商產生的應收帳款債權讓與承購商（Factor），取得資金融通，並可能同時取得帳款管理、收款及信用風險保障等服務。"},
+          {q:"「有追索權」（With Recourse）與「無追索權」（Without Recourse）應收帳款承購最大差異為？",
+           opts:["無追索權下，若進口商到期不付款，承購商不得向出口商追還已墊付款項；有追索權則相反","兩者完全相同","有追索權表示承購商完全不承擔任何風險","無追索權表示出口商仍需承擔全部信用風險"], a:0,
+           ex:"無追索權承購下，進口商到期未付款的信用風險由承購商承擔，不得向出口商追索已墊款項；有追索權承購下，若進口商未付款，承購商仍可向出口商追索已墊付之資金。"},
+          {q:"Factoring相較Forfaiting，較常適用於下列何種交易型態？",
+           opts:["金額較小、付款期限較短、交易筆數較頻繁的中短期應收帳款（常見於D/A、O/A）","金額龐大、期限長達數年之單筆遠期信用狀交易","僅適用於進口業務","僅適用於現金交易"], a:0,
+           ex:"Factoring多用於處理中短期、交易頻繁、金額相對較小的應收帳款（如O/A、D/A方式），與Forfaiting偏重大額、長期、單筆遠期信用狀債權的特性有所不同。"},
+          {q:"雙保理（Two-Factor System）架構中，通常涉及？",
+           opts:["出口地Factor與進口地Factor共同合作，分別服務出口商及協助徵信、收款","僅有出口地Factor單獨作業","僅有進口地Factor單獨作業","與信用狀開狀銀行合作，無其他Factor"], a:0,
+           ex:"雙保理模式下，出口地Factor與進口地Factor合作，出口地Factor直接服務出口商，進口地Factor則負責就近徵信進口商、收取帳款並提供信用風險保障，分工合作降低跨國作業風險。"},
+          {q:"Factoring業務中，承購商提供予出口商之服務通常不包括？",
+           opts:["應收帳款管理與收款","信用風險承擔（無追索權時）","資金融通（預支帳款）","代替出口商生產並出貨"], a:3,
+           ex:"Factoring服務範圍通常涵蓋帳款管理、收款、信用風險承擔及資金融通等金融與行政服務，但不包含代替出口商實際生產或出貨等貿易履約事項。"},
+        ]
+      },
+      {
+        id:"tr16", name:"OBU、拒付通報與其他進出口實務",
+        qs:[
+          {q:"OBU（國際金融業務分行）承作進出口外匯業務時，主要服務對象通常為？",
+           opts:["境外法人或非居住民客戶","僅限境內一般消費者的新臺幣存款需求","僅限國內上市公司","與進出口外匯業務完全無關"], a:0,
+           ex:"OBU依國際金融業務條例設立，主要承作境外法人或非居住民客戶的外幣存放款、匯兌及進出口外匯相關業務，享有若干租稅及外匯管制上的優惠。"},
+          {q:"「大陸地區業務」（如兩岸信用狀、匯款）辦理時，除UCP600等國際慣例外，還須特別留意？",
+           opts:["兩岸人民關係條例及相關主管機關對兩岸金融往來的特別規範","僅需留意UCP600即可，無其他特別規定","完全比照對歐美業務辦理，無須額外留意","不受任何法規規範"], a:0,
+           ex:"辦理涉及大陸地區之進出口外匯或信用狀業務，除一般國際貿易慣例外，尚須遵循兩岸人民關係條例及金融主管機關對兩岸金融業務往來的特別限制與規範。"},
+          {q:"銀行辦理進出口外匯業務時，下列何者為落實「認識客戶」（KYC）與防制洗錢的重要作法？",
+           opts:["核實客戶身分、了解交易背景及資金來源之合理性，留意異常交易態樣","僅需核對客戶簽名樣式","忽略交易金額大小一律受理","僅新客戶需要KYC，舊客戶免除"], a:0,
+           ex:"無論新舊客戶，銀行皆應落實客戶身分確認、了解交易背景及資金來源合理性，並持續監控異常或可疑交易態樣，以符合洗錢防制相關規範。"},
+          {q:"進出口廠商辦理外匯避險（如遠期外匯）之主要目的為？",
+           opts:["鎖定未來收付匯款之匯率，降低匯率波動對成本或收益的不確定性","保證匯率一定朝有利方向變動","增加投機套利機會","與進出口業務性質完全無關"], a:0,
+           ex:"進出口廠商因收付外幣存在時間落差，容易受匯率波動影響利潤，透過遠期外匯等避險工具鎖定未來匯率，主要目的在降低不確定性、穩定成本及收益，而非投機套利。"},
+          {q:"下列關於進出口外匯業務整體架構的敘述，何者正確？",
+           opts:["涵蓋信用狀、託收、保證、應收帳款承購、遠期信用狀賣斷等多元付款與融資工具，銀行需視交易特性提供合適方案","進出口外匯業務僅限信用狀一種付款方式","所有進出口交易都必須使用信用狀才合法","託收與保證業務與進出口外匯業務無關"], a:0,
+           ex:"進出口外匯業務涵蓋信用狀、託收（D/P、D/A）、銀行保證函、Forfaiting、Factoring等多元付款與貿易融資工具，銀行應依交易雙方信用狀況、金額、期限等特性，協助客戶選擇合適的付款及融資方案。"},
+        ]
+      },
+    ]
+  }
+};
+
+/* =======================================================
+   重點筆記（原創整理，非教材照抄）
+   ======================================================= */
+const NOTES = [
+  {
+    id:"lc", subject:"trade", label:"信用狀流程與當事人",
+    html:`
+      <h2>信用狀（L/C）流程與當事人</h2>
+      <div class="nlead">最容易搞混的地方：誰負責「通知」、誰負責「保證付款」，以及錢實際上是怎麼流動的。</div>
+
+      <h3>五個當事人，先分清楚角色</h3>
+      <ul>
+        <li><b>開狀申請人 Applicant</b>　＝進口商／買方。向開狀銀行申請開發信用狀。</li>
+        <li><b>受益人 Beneficiary</b>　＝出口商／賣方。信用狀簽發後有權提示單據請求付款的人。</li>
+        <li><b>開狀銀行 Issuing Bank</b>　＝進口商往來銀行。對「相符提示」負獨立、確定的付款責任，這責任跟買賣雙方有沒有糾紛無關。</li>
+        <li><b>通知銀行 Advising Bank</b>　＝出口地銀行，只負責核對信用狀表面真實性後轉交受益人，<b>不負擔保付款責任</b>。</li>
+        <li><b>押匯銀行 Negotiating Bank</b>　＝出口商拿單據去融資的銀行，先墊款給出口商，再向開狀銀行求償（可能跟通知銀行是同一家，也可能不是）。</li>
+      </ul>
+      <p style="margin-top:8px">口訣：<span class="kbd">通知銀行只轉信、不保證；押匯銀行先墊錢、有風險；開狀銀行最終負責付。</span></p>
+
+      <h3>資金與單據怎麼流動</h3>
+      <div class="lcflow">
+        <div class="lcbox">出口商／賣方<br>（受益人）</div>
+        <div class="lcbox">進口商／買方<br>（開狀申請人）</div>
+        <div class="lcarrow">① 先簽買賣合約，約定以信用狀付款</div>
+        <div class="lcbox bank">通知銀行／押匯銀行</div>
+        <div class="lcbox bank">開狀銀行</div>
+      </div>
+      <ol class="lcsteps">
+        <li>買賣雙方簽約，約定用信用狀付款。</li>
+        <li>進口商向開狀銀行申請開發信用狀（等於一種授信申請）。</li>
+        <li>開狀銀行簽發信用狀，寄往出口地的通知銀行。</li>
+        <li>通知銀行核對信用狀表面真實性後，通知受益人（出口商）。</li>
+        <li>出口商依信用狀條款出貨。</li>
+        <li>出口商備妥單據（發票、提單、保單…）交押匯銀行辦理押匯。</li>
+        <li>押匯銀行審單無誤，先墊款給出口商（＝出口商提早拿到錢）。</li>
+        <li>押匯銀行將單據寄給開狀銀行，請求償還。</li>
+        <li>開狀銀行審單無誤，撥款給押匯銀行（清償墊款）。</li>
+        <li>開狀銀行通知進口商單據已到，進口商付款或依約定條件贖單。</li>
+        <li>進口商取得單據，憑以報關提貨。</li>
+      </ol>
+      <p style="margin-top:10px">關鍵記憶點：<b>出口商第7步就能拿到錢</b>（透過押匯銀行墊款），不用等到進口商真的付款，這正是信用狀能降低出口商收款風險、又能提早取得資金的原因。</p>
+
+      <h3>信用狀的兩個核心性質（考很多次）</h3>
+      <ul>
+        <li><b>不可撤銷性</b>：現行UCP600下，未載明者一律視為不可撤銷（Irrevocable），修改需申請人、受益人（及保兌銀行，如有）三方同意才生效，<b>沉默不算同意</b>。</li>
+        <li><b>獨立性原則</b>：銀行只審「單據表面」是否與信用狀條款相符，<b>不管貨物實際狀況、也不管買賣雙方有沒有糾紛</b>。這是信用狀與一般契約履行最大的不同。</li>
+      </ul>
+    `
+  },
+  {
+    id:"pay", subject:"trade", label:"六種國際貿易付款方式比較",
+    html:`
+      <h2>國際貿易付款方式比較</h2>
+      <div class="nlead">出題常考「哪一種對出口商風險最高／最低」，先把風險排序背起來，細節自然好記。</div>
+
+      <div class="riskbar">
+        <span class="riskchip">出口商風險　低→高</span>
+        <span class="riskchip">預付貨款</span>→
+        <span class="riskchip">信用狀 L/C</span>→
+        <span class="riskchip">付款交單 D/P</span>→
+        <span class="riskchip">承兌交單 D/A</span>→
+        <span class="riskchip">記帳 O/A</span>→
+        <span class="riskchip">寄售 Consignment</span>
+      </div>
+
+      <div class="tablewrap">
+      <table class="cmptable">
+        <tr><th>付款方式</th><th>單據怎麼處理</th><th>出口商何時能拿到錢</th><th>對出口商的風險</th></tr>
+        <tr>
+          <td class="hi">預付貨款<br>Advance Payment</td>
+          <td>出貨前即匯款，過程完全不經銀行處理單據</td>
+          <td>出貨前就先收到全部或部分貨款</td>
+          <td>對出口商最安全；但對進口商風險最高（怕收不到貨）</td>
+        </tr>
+        <tr>
+          <td class="hi">信用狀<br>L/C</td>
+          <td>單據交押匯銀行審核，符合條款即可請求墊款／付款</td>
+          <td>單據相符時，即可透過押匯提早取得資金</td>
+          <td>低：多一層銀行信用做擔保，只要單據無瑕疵</td>
+        </tr>
+        <tr>
+          <td class="hi">付款交單<br>D/P</td>
+          <td>單據經銀行寄交進口地代收銀行，須進口商「先付款」才交單據</td>
+          <td>進口商付款後才撥款給出口商</td>
+          <td>中：銀行不保證付款，但至少單據要付款才放</td>
+        </tr>
+        <tr>
+          <td class="hi">承兌交單<br>D/A</td>
+          <td>進口商只需在遠期匯票上「承兌」（簽名承諾到期付款）即可先拿單據提貨</td>
+          <td>要等到匯票到期日，進口商才真正付款</td>
+          <td>中高：進口商已先拿到貨，到期是否真的付款是未知數</td>
+        </tr>
+        <tr>
+          <td class="hi">記帳<br>O/A</td>
+          <td>單據直接寄給進口商，完全不經銀行處理</td>
+          <td>依約定時間到期，一次清算，進口商才匯款</td>
+          <td>高：出口商幾乎沒有任何銀行機制保障</td>
+        </tr>
+        <tr>
+          <td class="hi">寄售<br>Consignment</td>
+          <td>出口商先把貨運到寄售地，委託當地代理人依「寄售協議」代為銷售</td>
+          <td>貨物賣出後，才依協議結算貨款</td>
+          <td>最高：連貨物有沒有賣掉都不確定，更遑論收款</td>
+        </tr>
+      </table>
+      </div>
+      <p style="margin-top:10px">好記的判斷邏輯：<span class="kbd">誰先拿到「錢或單據」，誰的風險就比較低</span>。預付貨款是出口商穩賺不賠；寄售則是出口商連貨賣不賣得掉都不知道。D/A和D/P的差異只在於進口商是「先付款」還是「先簽字承諾之後付款」就能拿到單據——這也是D/A風險高於D/P的原因。</p>
+    `
+  },
+  {
+    id:"incoterms", subject:"trade", label:"Incoterms 2020 貿易條件",
+    html:`
+      <h2>Incoterms 2020 貿易條件規則</h2>
+      <div class="nlead">共11種條件，重點抓兩件事：①風險在哪一刻移轉買方　②運費／保費／進出口通關費用各自由誰付。</div>
+
+      <h3>適用任何運送方式（含複合運送）</h3>
+      <div class="tablewrap">
+      <table class="cmptable">
+        <tr><th>條件</th><th>風險移轉地點（完成交貨）</th><th>出口通關</th><th>進口通關</th><th>運費</th><th>保費</th></tr>
+        <tr><td class="hi">EXW　工廠交貨</td><td>賣方處所，貨物尚未裝載、未辦出口通關時</td><td class="center">買方</td><td class="center">買方</td><td class="center">買方</td><td class="center">買方</td></tr>
+        <tr><td class="hi">FCA　貨交運送人</td><td>賣方處所或指定地，貨物「裝載後」交付買方指定運送人</td><td class="center">賣方</td><td class="center">買方</td><td class="center">買方</td><td class="center">買方</td></tr>
+        <tr><td class="hi">CPT　運費付訖</td><td>交付第一運送人時（費用付到目的地，風險卻早就移轉了）</td><td class="center">賣方</td><td class="center">買方</td><td class="center">賣方</td><td class="center">買方</td></tr>
+        <tr><td class="hi">CIP　運保費付訖</td><td>同CPT，交付第一運送人時</td><td class="center">賣方</td><td class="center">買方</td><td class="center">賣方</td><td class="center">賣方</td></tr>
+        <tr><td class="hi">DAP　目的地交貨</td><td>指定目的地，貨物「尚未卸載」交付買方</td><td class="center">賣方</td><td class="center">買方</td><td class="center">賣方</td><td class="center">賣方</td></tr>
+        <tr><td class="hi">DPU　目的地卸貨交貨</td><td>指定目的地，貨物「已卸載」交付買方（唯一賣方需卸貨的條件）</td><td class="center">賣方</td><td class="center">買方</td><td class="center">賣方</td><td class="center">賣方</td></tr>
+        <tr><td class="hi">DDP　稅訖交貨</td><td>指定目的地，賣方完成進口通關並交付買方</td><td class="center">賣方</td><td class="center">賣方</td><td class="center">賣方</td><td class="center">賣方</td></tr>
+      </table>
+      </div>
+
+      <h3>僅適用海運及內陸水路運送</h3>
+      <div class="tablewrap">
+      <table class="cmptable">
+        <tr><th>條件</th><th>風險移轉地點（完成交貨）</th><th>出口通關</th><th>進口通關</th><th>運費</th><th>保費</th></tr>
+        <tr><td class="hi">FAS　船邊交貨</td><td>裝載港，貨物放置於買方指定船舶「邊」（碼頭或駁船上）</td><td class="center">賣方</td><td class="center">買方</td><td class="center">買方</td><td class="center">買方</td></tr>
+        <tr><td class="hi">FOB　船上交貨</td><td>裝載港，貨物裝載於買方指定「船舶上」</td><td class="center">賣方</td><td class="center">買方</td><td class="center">買方</td><td class="center">買方</td></tr>
+        <tr><td class="hi">CFR　運費在內</td><td>裝載港，貨物裝載上船時（跟FOB同一刻，只是運費先付了）</td><td class="center">賣方</td><td class="center">買方</td><td class="center">賣方</td><td class="center">買方</td></tr>
+        <tr><td class="hi">CIF　運保費在內</td><td>同CFR，裝載港貨物裝船時</td><td class="center">賣方</td><td class="center">買方</td><td class="center">賣方</td><td class="center">賣方</td></tr>
+      </table>
+      </div>
+
+      <h3>三個一定要記住的「唯一」</h3>
+      <ul>
+        <li><b>EXW</b>是唯一由「買方」負責出口通關的條件，也是賣方義務最輕的條件。</li>
+        <li><b>DDP</b>是唯一由「賣方」負責進口通關的條件，也是賣方義務最重、承擔風險與費用最大的條件。</li>
+        <li><b>DPU</b>是唯一要求賣方在目的地「負責卸貨」才算完成交貨的條件。</li>
+      </ul>
+
+      <h3>C開頭條件最容易考錯：風險移轉點 ≠ 費用負擔終點</h3>
+      <p>CPT、CIP、CFR、CIF這四個「C開頭」條件有個共同陷阱：<b>賣方付錢付到目的地，但風險其實在裝運地（交付第一運送人／裝船）就已經移轉給買方了。</b>也就是說，貨物在運送途中發生毀損，即使運費是賣方付的，風險已經是買方的。</p>
+      <p>記憶技巧：<span class="kbd">第二個字母是 I（CIP、CIF）＝保費賣方付；不是I（CPT、CFR）＝保費買方自己想辦法。</span></p>
+    `
+  },
+  {
+    id:"confuse", subject:"trade", label:"進出口最容易搞混的10組觀念",
+    html:`
+      <h2>進出口外匯業務最容易搞混的10組觀念</h2>
+      <div class="nlead">你提到進出口這科常常混在一起——這頁不重新教一次，只抓「兩個長得很像、但一定要分清楚」的組合，每組用一句話定生死。</div>
+
+      <div class="tablewrap">
+      <table class="cmptable">
+        <tr><th style="width:30%">容易搞混的兩者</th><th>一句話分清楚</th></tr>
+
+        <tr>
+          <td class="hi">通知銀行 vs 保兌銀行</td>
+          <td>通知銀行只負責「轉交信用狀＋核對表面真實性」，<b>不保證付款</b>；保兌銀行則多加一層，<b>對受益人也負確定付款責任</b>，等於雙重保障。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">可轉讓信用狀 vs 背對背信用狀</td>
+          <td>可轉讓信用狀是<b>同一張信用狀</b>轉手給第二受益人（原則上限一次）；背對背信用狀是中間商拿母狀當擔保，<b>另外申請一張全新、獨立的信用狀</b>給供應商。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">D/A 承兌交單 vs D/P 付款交單</td>
+          <td>D/A是進口商「簽字承兌」就能先拿單據，<b>到期才真的付款</b>；D/P是進口商要<b>先付錢</b>才能拿到單據。所以D/A對出口商風險比D/P高。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">押匯（Negotiation）vs 託收（Collection）</td>
+          <td>押匯是銀行<b>先墊款</b>給出口商，自己再去跟開狀銀行要錢（銀行承擔風險）；託收是<b>等對方真的付款了</b>，銀行才把錢給出口商（出口商自己承擔風險）。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">Forfaiting 遠期信用狀賣斷 vs Factoring 應收帳款承購</td>
+          <td>Forfaiting用在<b>金額大、期限長的單筆遠期信用狀／承兌票據</b>，且是<b>無追索權</b>；Factoring用在<b>金額小、筆數多、中短期的O/A或D/A應收帳款</b>，追索權可有可無。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">已裝船提單 Shipped B/L vs 備運提單 Received for Shipment B/L</td>
+          <td>已裝船提單證明貨物<b>已經裝上船</b>，銀行普遍接受；備運提單只證明<b>貨已收到、還沒裝船</b>，除非信用狀特別允許，銀行通常不接受。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">Order B/L 可轉讓 vs Straight B/L 記名式</td>
+          <td>Order B/L可以<b>背書轉讓</b>物權，銀行喜歡；Straight B/L直接指名受貨人，<b>原則上不能轉讓</b>，銀行作擔保物權較沒保障。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">擔保提貨 vs 副提單背書</td>
+          <td>兩者都是「單據沒到、貨先領」的解方，差在單據狀態：擔保提貨是<b>連副本單據都還沒有</b>，由申請人＋銀行共同出具擔保書；副提單背書是<b>手上已經有一份副本提單</b>，銀行在上面背書即可提貨。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">押標保證 vs 履約保證 vs 預付款保證</td>
+          <td>押標保證＝保證<b>得標後會簽約</b>；履約保證＝保證<b>會依約完成交貨／工程</b>；預付款保證＝保證<b>若違約，已收的預付款要退回</b>。三者出現的時間點不同：投標時／簽約後／收到預付款時。</td>
+        </tr>
+
+        <tr>
+          <td class="hi">UCP600 vs URC522 vs URDG758</td>
+          <td>三個都是ICC訂的國際慣例，但管的業務不同：UCP600管<b>信用狀</b>、URC522管<b>託收（D/P、D/A）</b>、URDG758管<b>見索即付保證函</b>。看到題目問的是哪種單據流程，就知道該套哪個規則。</td>
+        </tr>
+
+      </table>
+      </div>
+    `
+  },
+];
+
+const FX_NOTES = [
+  {
+    id:"remit", subject:"fx", label:"匯出・匯入匯款與三種匯款方式",
+    html:`
+      <h2>匯出匯款・匯入匯款・T/T・M/T・D/D</h2>
+      <div class="nlead">先分清楚「匯款方向」跟「傳遞方式」是兩件事，很多題目故意把兩者混著問。</div>
+
+      <h3>方向：匯出 vs 匯入</h3>
+      <ul>
+        <li><b>匯出匯款</b>：本國客戶委託銀行把錢匯往國外，銀行憑客戶填具的<b>外匯收支或交易申報書</b>辦理。</li>
+        <li><b>匯入匯款</b>：國外的錢匯進來，銀行收到後要<b>通知受款人</b>，受款人可選擇原幣存入外匯存款帳戶，或結匯轉為新台幣入帳。</li>
+      </ul>
+
+      <h3>傳遞方式：T/T・M/T・D/D 比較</h3>
+      <div class="tablewrap">
+      <table class="cmptable">
+        <tr><th>方式</th><th>怎麼傳遞指示</th><th>速度</th><th>特色</th></tr>
+        <tr><td class="hi">電匯 T/T</td><td>以SWIFT等電訊方式傳送付款指示</td><td class="center">最快</td><td>目前最主流的匯款方式</td></tr>
+        <tr><td class="hi">信匯 M/T</td><td>以郵寄方式傳遞付款指示</td><td class="center">慢</td><td>現在已較少使用</td></tr>
+        <tr><td class="hi">票匯 D/D</td><td>銀行開立銀行匯票交客戶自行寄給受款人提示兌領</td><td class="center">看郵寄時間</td><td>受款人要拿票去解付行兌領，不是直接入帳</td></tr>
+      </table>
+      </div>
+
+      <h3>三個一定會考的申報／法規重點</h3>
+      <ul>
+        <li>結匯達等值<b>新臺幣50萬元以上</b>，就要填外匯收支或交易申報書。</li>
+        <li>自然人與公司行號各有<b>年度累積結匯限額</b>，超過要經核准才能辦理。</li>
+        <li>涉及<b>大陸地區</b>的匯款，除一般外匯法規外還要留意兩岸人民關係條例的特別規定。</li>
+      </ul>
+
+      <h3>匯入匯款解款時，遇到「資料兜不起來」怎麼辦</h3>
+      <p>受款人姓名／帳戶與匯入資料不符時，銀行原則上<b>暫緩解付</b>，先洽詢匯款行或受款人釐清，不能為了求快直接入帳——這跟KYC、防制洗錢要求是連動的。</p>
+      <p>退匯（款項被國外退回）時，銀行要把款項<b>退還原匯款人</b>，並同步調整或註銷原本的申報紀錄，避免結匯額度算錯。</p>
+    `
+  },
+  {
+    id:"swiftlight", subject:"fx", label:"SWIFT・現鈔旅支・光票",
+    html:`
+      <h2>SWIFT電文・外幣現鈔旅支・光票買入與託收</h2>
+      <div class="nlead">這三個主題常在考題裡互相搭配，一起記反而比較不會忘。</div>
+
+      <h3>SWIFT：先破除一個誤會</h3>
+      <p><b>SWIFT本身不做資金清算</b>，它只是全球銀行間傳遞標準化電文的通訊網路，實際的錢還是要靠代理行帳戶或清算系統才會真的移動。</p>
+      <ul>
+        <li><span class="kbd">MT103</span>：客戶匯款指示（最常考）。</li>
+        <li><span class="kbd">MT202</span>：銀行間彼此撥轉資金用的電文，跟客戶端的MT103是不同層次。</li>
+        <li><span class="kbd">MT700</span>：信用狀開狀通知（進出口科也會用到）。</li>
+        <li>BIC碼＝<b>4碼銀行＋2碼國家＋2碼地區</b>（8碼），選填3碼分行代碼可到11碼。</li>
+        <li><b>CNAPS</b>是大陸地區的銀行間人民幣清算系統，跟SWIFT是不同系統，別搞混。</li>
+      </ul>
+
+      <h3>外幣現鈔 vs 旅行支票</h3>
+      <ul>
+        <li>現鈔買賣的匯率價差<b>比匯款匯率大</b>，因為現鈔要運送、保管，成本比較高。</li>
+        <li>旅行支票的重點是「<b>兩次簽名</b>」：購買時先簽一次，兌領時當場複簽核對，安全性比現金高，而且<b>可以掛失</b>——這是它跟現鈔最大的差異。</li>
+      </ul>
+
+      <h3>光票：買入 vs 託收，邏輯跟D/A・D/P一樣</h3>
+      <p>光票（Clean Bill）＝<b>沒有附隨貨運單據</b>的票據（例如國外開的個人支票），跟需要附單據的跟單匯票不同。</p>
+      <ul>
+        <li><b>買入</b>：銀行<b>先墊款</b>給客戶，自己承擔票據能否兌現的風險；退票時銀行可以向客戶追索。</li>
+        <li><b>託收</b>：<b>等國外解款行真的付款</b>了，銀行才撥錢給客戶，風險由客戶自己承擔。</li>
+      </ul>
+      <p>發現了嗎？這跟進出口科的「押匯先墊款」vs「託收等到款」是<b>同一套邏輯</b>，用同一個記憶方式就能兩科一起記住。</p>
+    `
+  },
+  {
+    id:"fxdeposit", subject:"fx", label:"外匯存款・申報法規・其他業務",
+    html:`
+      <h2>外匯存款・申報法規・其他外匯業務</h2>
+      <div class="nlead">這章比較零散，抓幾個「是非題常考的關鍵字」就好，不用死背細節。</div>
+
+      <h3>外匯存款，一個關鍵事實要記住</h3>
+      <p><b>外幣存款目前不受中央存款保險保障</b>（只有新臺幣存款受保障），這點常被拿來出是非題。存款分活期／定期，定期<b>提前解約通常改按較低利率（常參照活存利率）計息</b>，本金照樣退還。</p>
+
+      <h3>我國外匯管理的基本邏輯</h3>
+      <ul>
+        <li>採<b>「有條件的自由化」</b>：小額免申報、達一定金額須申報、超過年度累積限額須核准——不是完全自由，也不是全面管制。</li>
+        <li>申報門檻是等值<b>新臺幣50萬元</b>，這個數字國外匯兌整章都會一直出現，務必記住。</li>
+        <li>銀行辦理結匯要落實<b>KYC（認識客戶）與防制洗錢</b>：確認身分、了解資金來源合理性、留意可疑交易態樣。</li>
+      </ul>
+
+      <h3>其他外匯業務：認識關鍵字就好</h3>
+      <ul>
+        <li><b>OBU（國際金融業務分行）</b>：主要服務<b>境外</b>法人／自然人（非居住民），承作外幣存放款、匯兌等業務。</li>
+        <li><b>遠期外匯 Forward</b>：鎖定未來匯率，規避波動風險，<b>不是拿來投機的</b>。</li>
+        <li><b>換匯交易 FX Swap</b>：<b>一筆即期＋一筆方向相反的遠期</b>，組合起來做資金調度或避險。</li>
+        <li><b>換匯換利 CCS</b>：進階版的換匯交易，同時處理不同幣別的本金與利息交換。</li>
+      </ul>
+      <p style="margin-top:10px">口訣：<span class="kbd">凡是題目在考「境外客戶」→想到OBU；在考「鎖定匯率」→想到遠期外匯／換匯交易；在考「50萬」→想到申報門檻。</span></p>
+    `
+  },
+];
+NOTES.push(...FX_NOTES);
+
+/* =======================================================
+   狀態與儲存
+   ======================================================= */
+let state = {
+  view: "quiz",            // quiz | notes
+  subject: "fx",
+  mode: "chapters",       // chapters | all | weak | chapter
+  currentChapter: null,
+  queue: [],
+  qi: 0,
+  correctCount: 0,
+  answeredThis: false,
+  noteId: "lc",
+};
+let progress = {}; // {questionKey: {seen, correct}}
+
+function qKey(subj, chId, idx){ return subj+"|"+chId+"|"+idx; }
+
+async function loadProgress(){
+  try{
+    const res = await window.storage.get('fx_progress_v1', false);
+    if(res && res.value){ progress = JSON.parse(res.value); }
+  }catch(e){ progress = {}; }
+}
+async function saveProgress(){
+  try{ await window.storage.set('fx_progress_v1', JSON.stringify(progress), false); }
+  catch(e){ console.error('save failed', e); }
+}
+
+/* =======================================================
+   渲染
+   ======================================================= */
+function allQuestionsFlat(subjKey){
+  const subj = DATA[subjKey];
+  const list = [];
+  subj.chapters.forEach(ch=>{
+    ch.qs.forEach((q,idx)=>{
+      list.push({subjKey, chId:ch.id, chName:ch.name, idx, ...q});
+    });
+  });
+  return list;
+}
+
+function chapterStats(subjKey, chId){
+  const subj = DATA[subjKey];
+  const ch = subj.chapters.find(c=>c.id===chId);
+  let seen=0, correct=0;
+  ch.qs.forEach((q,idx)=>{
+    const p = progress[qKey(subjKey,chId,idx)];
+    if(p && p.seen){ seen++; if(p.correct) correct++; }
+  });
+  return {total:ch.qs.length, seen, correct, pct: ch.qs.length? Math.round(correct/ch.qs.length*100):0};
+}
+
+function subjectStats(subjKey){
+  const subj = DATA[subjKey];
+  let total=0, correct=0;
+  subj.chapters.forEach(ch=>{
+    const s = chapterStats(subjKey, ch.id);
+    total += s.total; correct += s.correct;
+  });
+  return {total, correct, pct: total? Math.round(correct/total*100):0};
+}
+
+function renderStampbar(){
+  const bar = document.getElementById('stampbar');
+  bar.innerHTML = '';
+  Object.keys(DATA).forEach(key=>{
+    const s = subjectStats(key);
+    const div = document.createElement('div');
+    div.className = 'stamp' + (s.pct>=80 ? ' done' : (s.pct>=40 ? ' mid':''));
+    div.innerHTML = `<div class="pct">${s.pct}%</div><div>${DATA[key].label.slice(0,4)}</div>`;
+    bar.appendChild(div);
+  });
+}
+
+function renderTabs(){
+  const wrap = document.getElementById('subjectTabs');
+  wrap.innerHTML = '';
+  Object.keys(DATA).forEach(key=>{
+    const b = document.createElement('div');
+    b.className = 'tab' + (state.subject===key ? ' active':'');
+    b.textContent = DATA[key].label;
+    b.onclick = ()=>{
+      state.subject=key;
+      if(state.view==='quiz'){ state.mode='chapters'; }
+      else {
+        const firstMatch = NOTES.find(n=>n.subject===key);
+        if(firstMatch) state.noteId = firstMatch.id;
+      }
+      render();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function renderModebar(){
+  const wrap = document.getElementById('modebar');
+  const subj = DATA[state.subject];
+  const st = subjectStats(state.subject);
+  const weakCount = allQuestionsFlat(state.subject).filter(q=>{
+    const p = progress[qKey(state.subject,q.chId,q.idx)];
+    return p && p.seen && !p.correct;
+  }).length;
+  wrap.innerHTML = `
+    <div class="modebtn ${state.mode==='all'?'active':''}" id="modeAll">
+      <b>全科混合練習</b><span>${subj.sub}</span>
+    </div>
+    <div class="modebtn ${state.mode==='weak'?'active':''}" id="modeWeak">
+      <b>弱點複習</b><span>目前累積 ${weakCount} 題答錯待複習</span>
+    </div>
+    <div class="modebtn" id="modeStat">
+      <b>本科完成度</b><span>${st.correct} / ${st.total} 題已答對　（${st.pct}%）</span>
+    </div>
+  `;
+  document.getElementById('modeAll').onclick = ()=> startQuiz('all');
+  document.getElementById('modeWeak').onclick = ()=> startQuiz('weak');
+}
+
+function renderChapters(){
+  const wrap = document.getElementById('chapterView');
+  wrap.style.display = 'flex';
+  document.getElementById('quizwrap').classList.remove('show');
+  wrap.innerHTML = '';
+  DATA[state.subject].chapters.forEach(ch=>{
+    const s = chapterStats(state.subject, ch.id);
+    const row = document.createElement('div');
+    row.className = 'chrow';
+    row.innerHTML = `
+      <div>
+        <div class="name">${ch.name}</div>
+        <div class="stat">${s.total} 題　答對 ${s.correct}／已作答 ${s.seen}</div>
+      </div>
+      <div class="stat">${s.pct>=80?'✓ 已蓋章':(s.pct+'%')}</div>
+    `;
+    row.onclick = ()=> startQuiz('chapter', ch.id);
+    wrap.appendChild(row);
+  });
+}
+
+function startQuiz(mode, chId){
+  state.mode = mode;
+  state.currentChapter = chId || null;
+  let pool = [];
+  if(mode==='all'){
+    pool = allQuestionsFlat(state.subject);
+  } else if(mode==='weak'){
+    pool = allQuestionsFlat(state.subject).filter(q=>{
+      const p = progress[qKey(state.subject,q.chId,q.idx)];
+      return p && p.seen && !p.correct;
+    });
+    if(pool.length===0){
+      alert('目前沒有累積答錯的題目，先去練習幾題吧！');
+      state.mode='chapters';
+      render();
+      return;
+    }
+  } else if(mode==='chapter'){
+    pool = allQuestionsFlat(state.subject).filter(q=>q.chId===chId);
+  }
+  // shuffle
+  for(let i=pool.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  state.queue = pool;
+  state.qi = 0;
+  state.correctCount = 0;
+  document.getElementById('chapterView').style.display='none';
+  document.getElementById('quizwrap').classList.add('show');
+  renderQuestion();
+}
+
+function backToChapters(){
+  state.mode='chapters';
+  render();
+}
+
+async function renderQuestion(){
+  if(state.qi >= state.queue.length){
+    renderResult();
+    return;
+  }
+  const q = state.queue[state.qi];
+  document.getElementById('qcounter').textContent = `第 ${state.qi+1} / ${state.queue.length} 題`;
+  state.answeredThis = false;
+  const card = document.getElementById('quizCard');
+  const letters = ['A','B','C','D'];
+  card.innerHTML = `
+    <div class="qtag">${DATA[q.subjKey].label} · ${q.chName}</div>
+    <div class="qtext">${q.q}</div>
+    <div class="opts" id="optsWrap"></div>
+    <div class="explain" id="explainBox"></div>
+    <div class="cardfoot"><button class="btn" id="nextBtn" disabled>下一題</button></div>
+  `;
+  const optsWrap = document.getElementById('optsWrap');
+  q.opts.forEach((opt, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+    div.onclick = ()=> selectAnswer(idx, q);
+    optsWrap.appendChild(div);
+  });
+  document.getElementById('nextBtn').onclick = nextQuestion;
+}
+
+async function selectAnswer(idx, q){
+  if(state.answeredThis) return;
+  state.answeredThis = true;
+  const optDivs = document.querySelectorAll('#optsWrap .opt');
+  optDivs.forEach((d,i)=>{
+    d.classList.add('disabled');
+    if(i===q.a) d.classList.add('correct');
+    else if(i===idx) d.classList.add('wrong');
+  });
+  const isCorrect = idx===q.a;
+  if(isCorrect) state.correctCount++;
+  const key = qKey(q.subjKey, q.chId, q.idx);
+  progress[key] = { seen:true, correct: isCorrect };
+  await saveProgress();
+
+  document.getElementById('explainBox').classList.add('show');
+  document.getElementById('explainBox').innerHTML = `<b>${isCorrect?'✓ 答對了。':'✕ 答錯了。'}</b> ${q.ex}`;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion(){
+  state.qi++;
+  renderQuestion();
+}
+
+function renderResult(){
+  const total = state.queue.length;
+  const pct = total? Math.round(state.correctCount/total*100):0;
+  const card = document.getElementById('quizCard');
+  document.getElementById('qcounter').textContent = '完成';
+  card.innerHTML = `
+    <div class="result">
+      <div class="bigstamp"><div class="pct">${pct}%</div><div class="label">PASSED CHECK</div></div>
+      <div class="msg">本輪答對 ${state.correctCount} / ${total} 題</div>
+      <div class="resultbtns">
+        <button class="btn" onclick="retrySame()">重練這一輪</button>
+        <button class="btn ghost" onclick="backToChapters()">返回章節</button>
+      </div>
+    </div>
+  `;
+  renderStampbar();
+}
+
+function retrySame(){
+  for(let i=state.queue.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [state.queue[i],state.queue[j]]=[state.queue[j],state.queue[i]];
+  }
+  state.qi = 0;
+  state.correctCount = 0;
+  renderQuestion();
+}
+
+function switchView(v){
+  state.view = v;
+  if(v==='quiz'){ state.mode='chapters'; }
+  else {
+    const firstMatch = NOTES.find(n=>n.subject===state.subject);
+    if(firstMatch) state.noteId = firstMatch.id;
+  }
+  render();
+}
+
+function renderNoteTabs(){
+  const wrap = document.getElementById('notetabs');
+  wrap.innerHTML = '';
+  NOTES.filter(n=>n.subject===state.subject).forEach(n=>{
+    const b = document.createElement('div');
+    b.className = 'notetab' + (state.noteId===n.id ? ' active':'');
+    b.textContent = n.label;
+    b.onclick = ()=>{ state.noteId = n.id; renderNoteContent(); renderNoteTabs(); };
+    wrap.appendChild(b);
+  });
+}
+
+function renderNoteContent(){
+  let note = NOTES.find(n=>n.id===state.noteId && n.subject===state.subject);
+  if(!note) note = NOTES.find(n=>n.subject===state.subject);
+  document.getElementById('notecard').innerHTML = note.html;
+}
+
+function render(){
+  const isQuiz = state.view==='quiz';
+  document.getElementById('viewQuizBtn').classList.toggle('active', isQuiz);
+  document.getElementById('viewNotesBtn').classList.toggle('active', !isQuiz);
+  document.getElementById('subjectTabs').style.display = 'flex';
+  document.getElementById('stampbar').style.display = isQuiz ? 'flex' : 'none';
+  document.getElementById('modebar').style.display = isQuiz ? 'flex' : 'none';
+  document.getElementById('notewrap').classList.toggle('show', !isQuiz);
+
+  renderTabs();
+
+  if(!isQuiz){
+    document.getElementById('chapterView').style.display='none';
+    document.getElementById('quizwrap').classList.remove('show');
+    renderNoteTabs();
+    renderNoteContent();
+    return;
+  }
+
+  renderStampbar();
+  renderModebar();
+  if(state.mode==='chapters'){
+    renderChapters();
+  }
+}
+
+function renderCountdown(){
+  const target = new Date(2026, 7, 29); // 8/29
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((target - t0) / 86400000);
+  const el = document.getElementById('countdown');
+  if(!el) return;
+  if(diffDays > 0) el.textContent = `距離 8/29 考試　剩 ${diffDays} 天`;
+  else if(diffDays === 0) el.textContent = `就是今天 — 8/29 考試日`;
+  else el.textContent = '';
+}
+
+(async function init(){
+  await loadProgress();
+  renderCountdown();
+  render();
+})();
+</script>
+</body>
+</html>
