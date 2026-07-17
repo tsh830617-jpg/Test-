@@ -238,6 +238,60 @@
 
   .pattern-ex-item .zh { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
 
+  .pattern-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: var(--gold-pale);
+    border-radius: 8px;
+    border: 1px solid #ede8d0;
+  }
+
+  .breakdown-item {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .breakdown-label {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    background: rgba(181,133,10,0.12);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .breakdown-val {
+    color: var(--ink);
+    font-size: 0.82rem;
+  }
+
+  .breakdown-item.mistake .breakdown-label {
+    color: var(--red);
+    background: rgba(192,57,43,0.1);
+  }
+
+  .breakdown-item.mistake .breakdown-val {
+    color: var(--red);
+  }
+
+  .pattern-examples-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
   /* ── QUIZ ── */
   .quiz-q {
     font-size: 0.95rem;
@@ -782,7 +836,58 @@
 
 </main>
 
-<script>
+<script type="module">
+// ── FIREBASE ──
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getDatabase, ref, set, get, remove, update } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAsBpv5pLWJbmd3f4ZD9e-IXG2vylfXiIw",
+  authDomain: "toeic-a253e.firebaseapp.com",
+  databaseURL: "https://toeic-a253e-default-rtdb.firebaseio.com",
+  projectId: "toeic-a253e",
+  storageBucket: "toeic-a253e.firebasestorage.app",
+  messagingSenderId: "877079554710",
+  appId: "1:877079554710:web:5197295eb83e4d86fcf0b7",
+  measurementId: "G-EFNM34TEW4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const RECORDS_PATH = 'toeic/records';
+
+async function getRecords() {
+  try {
+    const snap = await get(ref(db, RECORDS_PATH));
+    if (!snap.exists()) return [];
+    const val = snap.val();
+    return Object.values(val);
+  } catch { return []; }
+}
+
+async function saveRecord(record) {
+  try {
+    await set(ref(db, `${RECORDS_PATH}/${record.id}`), record);
+  } catch(e) { console.error('Firebase save error', e); }
+}
+
+async function deleteRecordById(id) {
+  try {
+    await remove(ref(db, `${RECORDS_PATH}/${id}`));
+  } catch(e) { console.error('Firebase delete error', e); }
+}
+
+async function updateRecord(id, changes) {
+  try {
+    await update(ref(db, `${RECORDS_PATH}/${id}`), changes);
+  } catch(e) { console.error('Firebase update error', e); }
+}
+
+async function clearAllFirebaseRecords() {
+  try {
+    await remove(ref(db, RECORDS_PATH));
+  } catch(e) { console.error('Firebase clear error', e); }
+}
 // ── STATE ──
 let vocabData = [];
 let flashIndex = 0;
@@ -790,74 +895,66 @@ let isFlipped = false;
 let currentFilter = 'all';
 
 // ── STORAGE ──
-function getRecords() {
-  try { return JSON.parse(localStorage.getItem('toeic_records') || '[]'); } catch { return []; }
-}
-
-function saveRecords(records) {
-  localStorage.setItem('toeic_records', JSON.stringify(records));
-}
-
-function addVocabRecords(words) {
-  const records = getRecords();
+async function addVocabRecords(words) {
+  const existing = await getRecords();
   const today = new Date().toISOString().slice(0,10);
-  words.forEach(w => {
-    const exists = records.find(r => r.type === 'vocab' && r.en === w.word);
+  for (const w of words) {
+    const exists = existing.find(r => r.type === 'vocab' && r.en === w.word);
     if (!exists) {
-      records.push({
-        id: Date.now() + Math.random(),
+      const record = {
+        id: `v_${Date.now()}_${Math.floor(Math.random()*9999)}`,
         type: 'vocab',
         en: w.word,
-        pos: w.pos,
+        pos: w.pos || '',
         zh: w.zh,
         example: w.example_zh || '',
         date: today,
         weak: false
-      });
+      };
+      await saveRecord(record);
     }
-  });
-  saveRecords(records);
+  }
   refreshReviewStats();
 }
 
-function addPhraseRecords(phrases) {
-  const records = getRecords();
+async function addPhraseRecords(phrases) {
+  const existing = await getRecords();
   const today = new Date().toISOString().slice(0,10);
-  phrases.forEach(p => {
-    const exists = records.find(r => r.type === 'phrase' && r.en === p.phrase);
+  for (const p of phrases) {
+    const exists = existing.find(r => r.type === 'phrase' && r.en === p.phrase);
     if (!exists) {
-      records.push({
-        id: Date.now() + Math.random(),
+      const record = {
+        id: `p_${Date.now()}_${Math.floor(Math.random()*9999)}`,
         type: 'phrase',
         en: p.phrase,
         zh: p.zh,
         example: p.example_zh || '',
         date: today,
         weak: false
-      });
+      };
+      await saveRecord(record);
     }
-  });
-  saveRecords(records);
+  }
   refreshReviewStats();
 }
 
-function toggleWeak(id) {
-  const records = getRecords();
+async function toggleWeak(id) {
+  const records = await getRecords();
   const r = records.find(r => r.id == id);
-  if (r) r.weak = !r.weak;
-  saveRecords(records);
+  if (r) {
+    await updateRecord(id, { weak: !r.weak });
+    renderReview();
+  }
+}
+
+async function deleteRecord(id) {
+  await deleteRecordById(id);
   renderReview();
 }
 
-function deleteRecord(id) {
-  const records = getRecords().filter(r => r.id != id);
-  saveRecords(records);
-  renderReview();
-}
-
-function clearAllRecords() {
+async function clearAllRecords() {
   if (confirm('確定要清除所有學習紀錄嗎？')) {
-    localStorage.removeItem('toeic_records');
+    await clearAllFirebaseRecords();
     renderReview();
   }
 }
@@ -869,8 +966,8 @@ function setFilter(f) {
   renderReview();
 }
 
-function refreshReviewStats() {
-  const records = getRecords();
+async function refreshReviewStats() {
+  const records = await getRecords();
   const vocabCount = records.filter(r => r.type === 'vocab').length;
   const phraseCount = records.filter(r => r.type === 'phrase').length;
   const weakCount = records.filter(r => r.weak).length;
@@ -882,16 +979,18 @@ function refreshReviewStats() {
   if (w) w.textContent = weakCount;
 }
 
-function renderReview() {
-  refreshReviewStats();
-  let records = getRecords();
-  if (currentFilter === 'vocab') records = records.filter(r => r.type === 'vocab');
-  else if (currentFilter === 'phrase') records = records.filter(r => r.type === 'phrase');
-  else if (currentFilter === 'weak') records = records.filter(r => r.weak);
-
+async function renderReview() {
   const list = document.getElementById('rv-list');
   const empty = document.getElementById('rv-empty');
   if (!list) return;
+  list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem">載入中…</div>';
+
+  let records = await getRecords();
+  await refreshReviewStats();
+
+  if (currentFilter === 'vocab') records = records.filter(r => r.type === 'vocab');
+  else if (currentFilter === 'phrase') records = records.filter(r => r.type === 'phrase');
+  else if (currentFilter === 'weak') records = records.filter(r => r.weak);
 
   if (records.length === 0) {
     list.innerHTML = '';
@@ -900,7 +999,6 @@ function renderReview() {
   }
   empty.style.display = 'none';
 
-  // sort: weak first, then by date desc
   records.sort((a,b) => (b.weak - a.weak) || (b.date > a.date ? 1 : -1));
 
   list.innerHTML = records.map(r => `
@@ -916,8 +1014,8 @@ function renderReview() {
         </div>
       </div>
       <div class="rv-actions">
-        <button class="rv-btn ${r.weak ? 'marked' : ''}" onclick="toggleWeak(${r.id})" title="${r.weak ? '取消標記' : '標記需複習'}">⚑</button>
-        <button class="rv-btn" onclick="deleteRecord(${r.id})" title="刪除">✕</button>
+        <button class="rv-btn ${r.weak ? 'marked' : ''}" onclick="toggleWeak('${r.id}')" title="${r.weak ? '取消標記' : '標記需複習'}">⚑</button>
+        <button class="rv-btn" onclick="deleteRecord('${r.id}')" title="刪除">✕</button>
       </div>
     </div>
   `).join('');
@@ -965,220 +1063,358 @@ function updateProgress() {
   document.getElementById('quiz-progress-label').textContent = `${done} / ${checks.length}`;
 }
 
-// ── CLAUDE API ──
-async function callClaude(prompt) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1000,
-      messages: [{ role: 'user', content: prompt }]
-    })
-  });
-  const data = await res.json();
-  const text = data.content.map(b => b.text || '').join('');
-  return text.replace(/```json\n?|```/g, '').trim();
+// ── BUILT-IN DATABASE ──
+const VOCAB_DB = [
+  // 辦公室 & 行政
+  {word:"accommodate",phonetic:"/əˈkɒmədeɪt/",pos:"v.",zh:"容納；配合；提供住宿",example:"The conference room can <em>accommodate</em> up to 50 people.",example_zh:"這間會議室最多可容納50人。"},
+  {word:"adjacent",phonetic:"/əˈdʒeɪsənt/",pos:"adj.",zh:"鄰近的；毗鄰的",example:"The parking lot is <em>adjacent</em> to the office building.",example_zh:"停車場就在辦公大樓旁邊。"},
+  {word:"administrative",phonetic:"/ədˈmɪnɪstrətɪv/",pos:"adj.",zh:"行政的；管理的",example:"She handles all <em>administrative</em> tasks in the department.",example_zh:"她處理部門裡所有行政事務。"},
+  {word:"agenda",phonetic:"/əˈdʒendə/",pos:"n.",zh:"議程；待辦事項",example:"Please review the <em>agenda</em> before the meeting.",example_zh:"請在會議前先看一下議程。"},
+  {word:"allocate",phonetic:"/ˈæləkeɪt/",pos:"v.",zh:"分配；撥給",example:"The manager will <em>allocate</em> tasks to each team member.",example_zh:"經理將把任務分配給每個團隊成員。"},
+  {word:"amend",phonetic:"/əˈmend/",pos:"v.",zh:"修改；修正",example:"We need to <em>amend</em> the contract before signing.",example_zh:"我們在簽署前需要修改合約。"},
+  {word:"analyze",phonetic:"/ˈænəlaɪz/",pos:"v.",zh:"分析",example:"The team will <em>analyze</em> the sales data.",example_zh:"團隊將分析銷售數據。"},
+  {word:"announce",phonetic:"/əˈnaʊns/",pos:"v.",zh:"宣布；公告",example:"The CEO will <em>announce</em> the new policy tomorrow.",example_zh:"執行長明天將宣布新政策。"},
+  {word:"annual",phonetic:"/ˈænjuəl/",pos:"adj.",zh:"每年的；年度的",example:"We hold an <em>annual</em> review every December.",example_zh:"我們每年12月舉行年度審查。"},
+  {word:"application",phonetic:"/ˌæplɪˈkeɪʃən/",pos:"n.",zh:"申請；應用；申請書",example:"Please submit your <em>application</em> by Friday.",example_zh:"請在週五前提交您的申請。"},
+  {word:"appoint",phonetic:"/əˈpɔɪnt/",pos:"v.",zh:"任命；指定",example:"The board will <em>appoint</em> a new director next week.",example_zh:"董事會下週將任命新董事。"},
+  {word:"approve",phonetic:"/əˈpruːv/",pos:"v.",zh:"批准；核准",example:"The budget must be <em>approved</em> by the finance team.",example_zh:"預算必須由財務團隊批准。"},
+  {word:"archive",phonetic:"/ˈɑːkaɪv/",pos:"v./n.",zh:"歸檔；檔案庫",example:"Please <em>archive</em> all old documents.",example_zh:"請將所有舊文件歸檔。"},
+  {word:"arrange",phonetic:"/əˈreɪndʒ/",pos:"v.",zh:"安排；整理",example:"Can you <em>arrange</em> a meeting for next Monday?",example_zh:"你能安排下週一開個會嗎？"},
+  {word:"assist",phonetic:"/əˈsɪst/",pos:"v.",zh:"協助；幫助",example:"I will <em>assist</em> you with the presentation.",example_zh:"我會協助你準備簡報。"},
+  {word:"attendance",phonetic:"/əˈtendəns/",pos:"n.",zh:"出席；出勤",example:"<em>Attendance</em> at the seminar is mandatory.",example_zh:"出席研討會是必要的。"},
+  {word:"authorize",phonetic:"/ˈɔːθəraɪz/",pos:"v.",zh:"授權；批准",example:"Only the manager can <em>authorize</em> expenses.",example_zh:"只有經理可以批准費用。"},
+  {word:"available",phonetic:"/əˈveɪləbəl/",pos:"adj.",zh:"可用的；有空的",example:"Is the meeting room <em>available</em> at 3 PM?",example_zh:"下午3點會議室有空嗎？"},
+  {word:"capacity",phonetic:"/kəˈpæsɪti/",pos:"n.",zh:"容量；能力；職位",example:"The hall has a <em>capacity</em> of 200 guests.",example_zh:"大廳可容納200位賓客。"},
+  {word:"circulation",phonetic:"/ˌsɜːkjʊˈleɪʃən/",pos:"n.",zh:"流通；發行量；循環",example:"The memo is in <em>circulation</em> among the staff.",example_zh:"備忘錄正在員工之間流傳。"},
+  // 人事 & 職場
+  {word:"applicant",phonetic:"/ˈæplɪkənt/",pos:"n.",zh:"申請人；應徵者",example:"We received 50 <em>applicants</em> for the position.",example_zh:"我們收到了50份職位申請。"},
+  {word:"candidate",phonetic:"/ˈkændɪdeɪt/",pos:"n.",zh:"候選人；應徵者",example:"She is the best <em>candidate</em> for the job.",example_zh:"她是這份工作最好的候選人。"},
+  {word:"colleague",phonetic:"/ˈkɒliːɡ/",pos:"n.",zh:"同事",example:"My <em>colleagues</em> are very supportive.",example_zh:"我的同事們非常支持我。"},
+  {word:"commission",phonetic:"/kəˈmɪʃən/",pos:"n.",zh:"佣金；委員會；委託",example:"Sales staff earn a <em>commission</em> on each sale.",example_zh:"銷售人員每筆銷售都可獲得佣金。"},
+  {word:"compensation",phonetic:"/ˌkɒmpənˈseɪʃən/",pos:"n.",zh:"薪酬；補償",example:"The <em>compensation</em> package includes health benefits.",example_zh:"薪酬方案包含健康福利。"},
+  {word:"conduct",phonetic:"/kənˈdʌkt/",pos:"v.",zh:"執行；主持；行為",example:"We will <em>conduct</em> a performance review next month.",example_zh:"我們下個月將進行績效考核。"},
+  {word:"contract",phonetic:"/ˈkɒntrækt/",pos:"n.",zh:"合約；契約",example:"Please sign the <em>contract</em> before starting work.",example_zh:"請在開始工作前簽署合約。"},
+  {word:"cooperate",phonetic:"/kəʊˈɒpəreɪt/",pos:"v.",zh:"合作；配合",example:"All departments need to <em>cooperate</em> on this project.",example_zh:"所有部門需要在這個專案上合作。"},
+  {word:"credential",phonetic:"/krɪˈdenʃəl/",pos:"n.",zh:"資歷；證書；憑證",example:"Please submit your <em>credentials</em> with your application.",example_zh:"請隨申請書一起提交您的資歷證明。"},
+  {word:"deadline",phonetic:"/ˈdedlaɪn/",pos:"n.",zh:"截止日期",example:"The <em>deadline</em> for submissions is this Friday.",example_zh:"提交截止日期是本週五。"},
+  {word:"delegate",phonetic:"/ˈdelɪɡeɪt/",pos:"v.",zh:"委派；授權；代表",example:"A good manager knows how to <em>delegate</em> tasks.",example_zh:"好的管理者懂得如何分配任務。"},
+  {word:"department",phonetic:"/dɪˈpɑːtmənt/",pos:"n.",zh:"部門",example:"The marketing <em>department</em> will handle the campaign.",example_zh:"行銷部門將負責這次活動。"},
+  {word:"dismiss",phonetic:"/dɪsˈmɪs/",pos:"v.",zh:"解僱；駁回；解散",example:"The employee was <em>dismissed</em> for misconduct.",example_zh:"該員工因行為不當而被解僱。"},
+  {word:"employ",phonetic:"/ɪmˈplɔɪ/",pos:"v.",zh:"僱用；使用",example:"We plan to <em>employ</em> 20 new staff this year.",example_zh:"我們計劃今年僱用20名新員工。"},
+  {word:"evaluate",phonetic:"/ɪˈvæljueɪt/",pos:"v.",zh:"評估；評價",example:"We will <em>evaluate</em> all candidates next week.",example_zh:"我們下週將評估所有候選人。"},
+  {word:"executive",phonetic:"/ɪɡˈzekjʊtɪv/",pos:"n./adj.",zh:"主管；執行的",example:"The <em>executive</em> team meets every Monday.",example_zh:"管理團隊每週一開會。"},
+  {word:"expertise",phonetic:"/ˌekspɜːˈtiːz/",pos:"n.",zh:"專業知識；專長",example:"Her <em>expertise</em> in finance is valuable.",example_zh:"她在財務方面的專業知識很有價值。"},
+  {word:"flexible",phonetic:"/ˈfleksɪbəl/",pos:"adj.",zh:"彈性的；靈活的",example:"We offer <em>flexible</em> working hours.",example_zh:"我們提供彈性工作時間。"},
+  {word:"hire",phonetic:"/haɪər/",pos:"v.",zh:"僱用；租用",example:"We need to <em>hire</em> a new accountant.",example_zh:"我們需要僱用一名新會計師。"},
+  {word:"incentive",phonetic:"/ɪnˈsentɪv/",pos:"n.",zh:"獎勵；誘因",example:"Bonuses serve as an <em>incentive</em> for employees.",example_zh:"獎金是員工的獎勵。"},
+  // 商務溝通 & 會議
+  {word:"agenda",phonetic:"/əˈdʒendə/",pos:"n.",zh:"議程",example:"The <em>agenda</em> includes three main topics.",example_zh:"議程包含三個主要議題。"},
+  {word:"brief",phonetic:"/briːf/",pos:"v./adj.",zh:"簡報；簡短的",example:"Please <em>brief</em> the team on the new project.",example_zh:"請向團隊說明新專案的情況。"},
+  {word:"clarify",phonetic:"/ˈklærɪfaɪ/",pos:"v.",zh:"澄清；說明",example:"Could you <em>clarify</em> what you mean by that?",example_zh:"你能澄清你的意思嗎？"},
+  {word:"collaborate",phonetic:"/kəˈlæbəreɪt/",pos:"v.",zh:"合作；協作",example:"We need to <em>collaborate</em> with the design team.",example_zh:"我們需要與設計團隊合作。"},
+  {word:"conference",phonetic:"/ˈkɒnfərəns/",pos:"n.",zh:"會議；研討會",example:"The annual <em>conference</em> will be held in Taipei.",example_zh:"年度會議將在台北舉行。"},
+  {word:"confirm",phonetic:"/kənˈfɜːm/",pos:"v.",zh:"確認",example:"Please <em>confirm</em> your attendance by email.",example_zh:"請以電子郵件確認您的出席。"},
+  {word:"consensus",phonetic:"/kənˈsensəs/",pos:"n.",zh:"共識；一致意見",example:"The team reached a <em>consensus</em> on the plan.",example_zh:"團隊對計劃達成了共識。"},
+  {word:"correspond",phonetic:"/ˌkɒrɪˈspɒnd/",pos:"v.",zh:"通信；相符；對應",example:"I have been <em>corresponding</em> with the client by email.",example_zh:"我一直在用電子郵件與客戶聯絡。"},
+  {word:"demonstrate",phonetic:"/ˈdemənstreɪt/",pos:"v.",zh:"示範；證明",example:"Let me <em>demonstrate</em> how the software works.",example_zh:"讓我示範這個軟體如何運作。"},
+  {word:"discuss",phonetic:"/dɪˈskʌs/",pos:"v.",zh:"討論",example:"We will <em>discuss</em> the budget at the meeting.",example_zh:"我們將在會議上討論預算。"},
+  {word:"distribute",phonetic:"/dɪˈstrɪbjuːt/",pos:"v.",zh:"分發；分配；配送",example:"Please <em>distribute</em> the handouts before the meeting.",example_zh:"請在會議前分發講義。"},
+  {word:"effective",phonetic:"/ɪˈfektɪv/",pos:"adj.",zh:"有效的；生效的",example:"This method is very <em>effective</em> for communication.",example_zh:"這種方法在溝通上非常有效。"},
+  {word:"emphasize",phonetic:"/ˈemfəsaɪz/",pos:"v.",zh:"強調",example:"The manager <em>emphasized</em> the importance of teamwork.",example_zh:"經理強調了團隊合作的重要性。"},
+  {word:"facilitate",phonetic:"/fəˈsɪlɪteɪt/",pos:"v.",zh:"促進；使便利",example:"The new software will <em>facilitate</em> communication.",example_zh:"新軟體將促進溝通。"},
+  {word:"feedback",phonetic:"/ˈfiːdbæk/",pos:"n.",zh:"回饋；意見",example:"Please provide <em>feedback</em> on the proposal.",example_zh:"請對提案提供回饋。"},
+  {word:"implement",phonetic:"/ˈɪmplɪment/",pos:"v.",zh:"實施；執行",example:"We plan to <em>implement</em> the new system next month.",example_zh:"我們計劃下個月實施新系統。"},
+  {word:"inquire",phonetic:"/ɪnˈkwaɪər/",pos:"v.",zh:"詢問；查詢",example:"I am writing to <em>inquire</em> about your services.",example_zh:"我寫信是為了詢問您的服務。"},
+  {word:"negotiate",phonetic:"/nɪˈɡəʊʃieɪt/",pos:"v.",zh:"談判；協商",example:"We need to <em>negotiate</em> better terms with the supplier.",example_zh:"我們需要與供應商協商更好的條件。"},
+  {word:"objective",phonetic:"/əbˈdʒektɪv/",pos:"n./adj.",zh:"目標；客觀的",example:"Our main <em>objective</em> is to increase sales by 20%.",example_zh:"我們的主要目標是增加20%的銷售額。"},
+  {word:"outline",phonetic:"/ˈaʊtlaɪn/",pos:"v./n.",zh:"概述；輪廓；大綱",example:"Please <em>outline</em> your plan in the report.",example_zh:"請在報告中概述你的計劃。"},
+  // 財務 & 會計
+  {word:"accountable",phonetic:"/əˈkaʊntəbəl/",pos:"adj.",zh:"負責的；應負責任的",example:"Each manager is <em>accountable</em> for their team's results.",example_zh:"每位經理對其團隊的成果負責。"},
+  {word:"asset",phonetic:"/ˈæset/",pos:"n.",zh:"資產；有用的人或物",example:"Real estate is a valuable <em>asset</em>.",example_zh:"房地產是寶貴的資產。"},
+  {word:"audit",phonetic:"/ˈɔːdɪt/",pos:"n./v.",zh:"審計；查帳",example:"The company undergoes an annual <em>audit</em>.",example_zh:"公司每年進行審計。"},
+  {word:"budget",phonetic:"/ˈbʌdʒɪt/",pos:"n./v.",zh:"預算",example:"We need to stay within the <em>budget</em>.",example_zh:"我們需要控制在預算內。"},
+  {word:"capital",phonetic:"/ˈkæpɪtəl/",pos:"n.",zh:"資本；首都",example:"We need more <em>capital</em> to expand the business.",example_zh:"我們需要更多資本來擴展業務。"},
+  {word:"cash flow",phonetic:"/kæʃ fləʊ/",pos:"n.",zh:"現金流",example:"Managing <em>cash flow</em> is critical for small businesses.",example_zh:"管理現金流對小企業至關重要。"},
+  {word:"cost-effective",phonetic:"/ˌkɒst ɪˈfektɪv/",pos:"adj.",zh:"划算的；具成本效益的",example:"This solution is the most <em>cost-effective</em> option.",example_zh:"這個方案是最具成本效益的選項。"},
+  {word:"deduct",phonetic:"/dɪˈdʌkt/",pos:"v.",zh:"扣除；減去",example:"Tax will be <em>deducted</em> from your salary.",example_zh:"稅款將從您的薪資中扣除。"},
+  {word:"deficit",phonetic:"/ˈdefɪsɪt/",pos:"n.",zh:"赤字；虧損",example:"The company reported a <em>deficit</em> this quarter.",example_zh:"公司本季報告了虧損。"},
+  {word:"depreciate",phonetic:"/dɪˈpriːʃieɪt/",pos:"v.",zh:"折舊；貶值",example:"Equipment <em>depreciates</em> over time.",example_zh:"設備會隨時間折舊。"},
+  {word:"dividend",phonetic:"/ˈdɪvɪdend/",pos:"n.",zh:"股利；紅利",example:"Shareholders will receive a <em>dividend</em> this year.",example_zh:"股東今年將收到股利。"},
+  {word:"expenditure",phonetic:"/ɪkˈspendɪtʃər/",pos:"n.",zh:"支出；費用",example:"We need to reduce our monthly <em>expenditure</em>.",example_zh:"我們需要減少每月支出。"},
+  {word:"fiscal",phonetic:"/ˈfɪskəl/",pos:"adj.",zh:"財政的；會計的",example:"The <em>fiscal</em> year ends in December.",example_zh:"財政年度在12月結束。"},
+  {word:"gross",phonetic:"/ɡrəʊs/",pos:"adj.",zh:"總的；稅前的",example:"The <em>gross</em> profit was higher than expected.",example_zh:"毛利高於預期。"},
+  {word:"income",phonetic:"/ˈɪnkʌm/",pos:"n.",zh:"收入；所得",example:"Her annual <em>income</em> is quite competitive.",example_zh:"她的年收入相當有競爭力。"},
+  {word:"interest",phonetic:"/ˈɪntrəst/",pos:"n.",zh:"利息；利益；興趣",example:"The loan carries a 5% <em>interest</em> rate.",example_zh:"這筆貸款利率為5%。"},
+  {word:"invest",phonetic:"/ɪnˈvest/",pos:"v.",zh:"投資",example:"We plan to <em>invest</em> in new technology.",example_zh:"我們計劃投資新技術。"},
+  {word:"invoice",phonetic:"/ˈɪnvɔɪs/",pos:"n./v.",zh:"發票；開發票",example:"Please send the <em>invoice</em> to the accounting department.",example_zh:"請將發票寄給會計部門。"},
+  {word:"liability",phonetic:"/ˌlaɪəˈbɪlɪti/",pos:"n.",zh:"負債；責任；義務",example:"The company has significant <em>liabilities</em>.",example_zh:"公司有大量負債。"},
+  {word:"margin",phonetic:"/ˈmɑːdʒɪn/",pos:"n.",zh:"利潤；邊際；空白",example:"Our profit <em>margin</em> increased last quarter.",example_zh:"我們上季的利潤率提高了。"},
+  // 行銷 & 業務
+  {word:"advertise",phonetic:"/ˈædvətaɪz/",pos:"v.",zh:"廣告；宣傳",example:"We will <em>advertise</em> the product on social media.",example_zh:"我們將在社群媒體上宣傳產品。"},
+  {word:"brand",phonetic:"/brænd/",pos:"n./v.",zh:"品牌；打烙印",example:"Building a strong <em>brand</em> takes time.",example_zh:"建立強大品牌需要時間。"},
+  {word:"campaign",phonetic:"/kæmˈpeɪn/",pos:"n.",zh:"活動；宣傳；行銷活動",example:"The marketing <em>campaign</em> was very successful.",example_zh:"這次行銷活動非常成功。"},
+  {word:"clientele",phonetic:"/ˌkliːɒnˈtel/",pos:"n.",zh:"客戶群；顧客",example:"We need to expand our <em>clientele</em>.",example_zh:"我們需要擴大客戶群。"},
+  {word:"competitive",phonetic:"/kəmˈpetɪtɪv/",pos:"adj.",zh:"競爭的；有競爭力的",example:"Our prices are very <em>competitive</em>.",example_zh:"我們的價格非常有競爭力。"},
+  {word:"consumer",phonetic:"/kənˈsjuːmər/",pos:"n.",zh:"消費者",example:"<em>Consumer</em> demand for the product is high.",example_zh:"消費者對該產品的需求很高。"},
+  {word:"demand",phonetic:"/dɪˈmɑːnd/",pos:"n./v.",zh:"需求；要求",example:"<em>Demand</em> for electric vehicles is growing.",example_zh:"電動車的需求正在增長。"},
+  {word:"discount",phonetic:"/ˈdɪskaʊnt/",pos:"n./v.",zh:"折扣；打折",example:"We offer a 10% <em>discount</em> for bulk orders.",example_zh:"我們對大量訂單提供10%折扣。"},
+  {word:"distribute",phonetic:"/dɪˈstrɪbjuːt/",pos:"v.",zh:"配送；分發",example:"We <em>distribute</em> products to 50 countries.",example_zh:"我們向50個國家配送產品。"},
+  {word:"endorse",phonetic:"/ɪnˈdɔːs/",pos:"v.",zh:"背書；認可；代言",example:"The celebrity <em>endorsed</em> our new product.",example_zh:"這位名人為我們的新產品代言。"},
+  {word:"establish",phonetic:"/ɪˈstæblɪʃ/",pos:"v.",zh:"建立；設立；確立",example:"We aim to <em>establish</em> a presence in Asia.",example_zh:"我們的目標是在亞洲建立據點。"},
+  {word:"expand",phonetic:"/ɪkˈspænd/",pos:"v.",zh:"擴展；擴大",example:"The company plans to <em>expand</em> to new markets.",example_zh:"公司計劃擴展到新市場。"},
+  {word:"feature",phonetic:"/ˈfiːtʃər/",pos:"n./v.",zh:"特色；特徵；以…為特色",example:"The new model <em>features</em> a larger screen.",example_zh:"新款式以更大的螢幕為特色。"},
+  {word:"forecast",phonetic:"/ˈfɔːkɑːst/",pos:"n./v.",zh:"預測；預報",example:"Sales <em>forecasts</em> show strong growth.",example_zh:"銷售預測顯示強勁增長。"},
+  {word:"launch",phonetic:"/lɔːntʃ/",pos:"v./n.",zh:"推出；發布；啟動",example:"We will <em>launch</em> the new product next quarter.",example_zh:"我們將於下一季推出新產品。"},
+  {word:"merchandise",phonetic:"/ˈmɜːtʃəndaɪz/",pos:"n.",zh:"商品；貨品",example:"All <em>merchandise</em> is on sale this week.",example_zh:"本週所有商品都在特賣。"},
+  {word:"promote",phonetic:"/prəˈməʊt/",pos:"v.",zh:"推廣；促銷；晉升",example:"We are running a campaign to <em>promote</em> our services.",example_zh:"我們正在進行活動來推廣我們的服務。"},
+  {word:"proposal",phonetic:"/prəˈpəʊzəl/",pos:"n.",zh:"提案；建議書",example:"Please review the <em>proposal</em> and give feedback.",example_zh:"請審查提案並提供回饋。"},
+  {word:"revenue",phonetic:"/ˈrevɪnjuː/",pos:"n.",zh:"收入；營收",example:"Total <em>revenue</em> increased by 15% this year.",example_zh:"今年總營收增加了15%。"},
+  {word:"strategy",phonetic:"/ˈstrætɪdʒi/",pos:"n.",zh:"策略；戰略",example:"We need a new marketing <em>strategy</em>.",example_zh:"我們需要新的行銷策略。"},
+  // 客服 & 物流
+  {word:"complaint",phonetic:"/kəmˈpleɪnt/",pos:"n.",zh:"投訴；抱怨",example:"We received a <em>complaint</em> about delivery delays.",example_zh:"我們收到了關於送貨延遲的投訴。"},
+  {word:"courier",phonetic:"/ˈkʊriər/",pos:"n.",zh:"快遞員；快遞公司",example:"The package was sent via <em>courier</em>.",example_zh:"包裹是透過快遞寄送的。"},
+  {word:"customs",phonetic:"/ˈkʌstəmz/",pos:"n.",zh:"海關；關稅",example:"The shipment is being held at <em>customs</em>.",example_zh:"貨物被海關扣押中。"},
+  {word:"defective",phonetic:"/dɪˈfektɪv/",pos:"adj.",zh:"有缺陷的；不良的",example:"The <em>defective</em> products must be returned.",example_zh:"有缺陷的產品必須退回。"},
+  {word:"delivery",phonetic:"/dɪˈlɪvəri/",pos:"n.",zh:"配送；交付",example:"Standard <em>delivery</em> takes 3 to 5 business days.",example_zh:"標準配送需要3至5個工作天。"},
+  {word:"dispatch",phonetic:"/dɪˈspætʃ/",pos:"v./n.",zh:"發送；派遣；快件",example:"The order will be <em>dispatched</em> tomorrow.",example_zh:"訂單將於明天發送。"},
+  {word:"exchange",phonetic:"/ɪksˈtʃeɪndʒ/",pos:"v./n.",zh:"交換；兌換；退換",example:"You can <em>exchange</em> the item within 30 days.",example_zh:"您可以在30天內退換商品。"},
+  {word:"expedite",phonetic:"/ˈekspɪdaɪt/",pos:"v.",zh:"加快；使迅速",example:"Can you <em>expedite</em> the order?",example_zh:"您能加快訂單處理嗎？"},
+  {word:"freight",phonetic:"/freɪt/",pos:"n.",zh:"貨運；運費",example:"The <em>freight</em> cost depends on the weight.",example_zh:"運費取決於重量。"},
+  {word:"guarantee",phonetic:"/ˌɡærənˈtiː/",pos:"n./v.",zh:"保證；擔保",example:"This product comes with a one-year <em>guarantee</em>.",example_zh:"這個產品附有一年保固。"},
+  {word:"handle",phonetic:"/ˈhændəl/",pos:"v.",zh:"處理；應付",example:"Our team will <em>handle</em> your request promptly.",example_zh:"我們的團隊將迅速處理您的請求。"},
+  {word:"inventory",phonetic:"/ˈɪnvəntri/",pos:"n.",zh:"庫存；存貨清單",example:"We need to check the <em>inventory</em> levels.",example_zh:"我們需要檢查庫存水平。"},
+  {word:"logistics",phonetic:"/ləˈdʒɪstɪks/",pos:"n.",zh:"物流；後勤",example:"Good <em>logistics</em> is key to timely delivery.",example_zh:"良好的物流是準時交付的關鍵。"},
+  {word:"notify",phonetic:"/ˈnəʊtɪfaɪ/",pos:"v.",zh:"通知；告知",example:"Please <em>notify</em> us if there are any changes.",example_zh:"如有任何變更，請通知我們。"},
+  {word:"refund",phonetic:"/ˈriːfʌnd/",pos:"n./v.",zh:"退款",example:"You are eligible for a full <em>refund</em>.",example_zh:"您有資格獲得全額退款。"},
+  {word:"replacement",phonetic:"/rɪˈpleɪsmənt/",pos:"n.",zh:"替換；更換品",example:"We will send a <em>replacement</em> immediately.",example_zh:"我們將立即寄送替換品。"},
+  {word:"resolve",phonetic:"/rɪˈzɒlv/",pos:"v.",zh:"解決；決定",example:"We aim to <em>resolve</em> all complaints within 24 hours.",example_zh:"我們的目標是在24小時內解決所有投訴。"},
+  {word:"shipment",phonetic:"/ˈʃɪpmənt/",pos:"n.",zh:"出貨；貨物",example:"The <em>shipment</em> arrived two days late.",example_zh:"貨物晚了兩天到達。"},
+  {word:"supplier",phonetic:"/səˈplaɪər/",pos:"n.",zh:"供應商",example:"We work with several reliable <em>suppliers</em>.",example_zh:"我們與幾家可靠的供應商合作。"},
+  {word:"warranty",phonetic:"/ˈwɒrənti/",pos:"n.",zh:"保固；保證書",example:"The product is under <em>warranty</em> for two years.",example_zh:"該產品有兩年保固。"},
+  // 旅遊 & 交通
+  {word:"accommodation",phonetic:"/əˌkɒməˈdeɪʃən/",pos:"n.",zh:"住宿；住所",example:"The company provides <em>accommodation</em> for business trips.",example_zh:"公司為出差提供住宿。"},
+  {word:"baggage",phonetic:"/ˈbæɡɪdʒ/",pos:"n.",zh:"行李",example:"Please check your <em>baggage</em> at the counter.",example_zh:"請在櫃檯托運行李。"},
+  {word:"board",phonetic:"/bɔːd/",pos:"v.",zh:"登機；登船；搭乘",example:"Passengers may now <em>board</em> the flight.",example_zh:"旅客現在可以登機了。"},
+  {word:"cancel",phonetic:"/ˈkænsəl/",pos:"v.",zh:"取消",example:"The flight was <em>cancelled</em> due to bad weather.",example_zh:"航班因惡劣天氣而取消。"},
+  {word:"depart",phonetic:"/dɪˈpɑːt/",pos:"v.",zh:"出發；離開",example:"The train will <em>depart</em> at 9:00 AM.",example_zh:"火車將於上午9點出發。"},
+  {word:"destination",phonetic:"/ˌdestɪˈneɪʃən/",pos:"n.",zh:"目的地",example:"Paris is a popular tourist <em>destination</em>.",example_zh:"巴黎是熱門旅遊目的地。"},
+  {word:"itinerary",phonetic:"/aɪˈtɪnərəri/",pos:"n.",zh:"行程表；旅行計劃",example:"Please send me the <em>itinerary</em> for the trip.",example_zh:"請把旅行行程表寄給我。"},
+  {word:"layover",phonetic:"/ˈleɪəʊvər/",pos:"n.",zh:"中途停留；轉機等待",example:"We have a two-hour <em>layover</em> in Tokyo.",example_zh:"我們在東京有兩小時的轉機等待。"},
+  {word:"reservation",phonetic:"/ˌrezəˈveɪʃən/",pos:"n.",zh:"預訂；預約",example:"I have a <em>reservation</em> for two at 7 PM.",example_zh:"我預訂了晚上7點兩人的位子。"},
+  {word:"transit",phonetic:"/ˈtrænsɪt/",pos:"n.",zh:"過境；運輸",example:"The goods are currently in <em>transit</em>.",example_zh:"貨物目前正在運輸途中。"},
+  // 科技 & 設備
+  {word:"compatible",phonetic:"/kəmˈpætɪbəl/",pos:"adj.",zh:"相容的；兼容的",example:"This software is <em>compatible</em> with all operating systems.",example_zh:"這個軟體與所有作業系統相容。"},
+  {word:"database",phonetic:"/ˈdeɪtəbeɪs/",pos:"n.",zh:"資料庫",example:"All records are stored in the <em>database</em>.",example_zh:"所有記錄都儲存在資料庫中。"},
+  {word:"defect",phonetic:"/ˈdiːfekt/",pos:"n.",zh:"缺陷；故障",example:"A <em>defect</em> was found in the new model.",example_zh:"新款式中發現了缺陷。"},
+  {word:"efficient",phonetic:"/ɪˈfɪʃənt/",pos:"adj.",zh:"有效率的；高效的",example:"The new machine is more <em>efficient</em> than the old one.",example_zh:"新機器比舊機器更有效率。"},
+  {word:"install",phonetic:"/ɪnˈstɔːl/",pos:"v.",zh:"安裝",example:"Please <em>install</em> the software before the meeting.",example_zh:"請在會議前安裝軟體。"},
+  {word:"maintenance",phonetic:"/ˈmeɪntənəns/",pos:"n.",zh:"維護；保養",example:"Regular <em>maintenance</em> extends equipment life.",example_zh:"定期保養可延長設備壽命。"},
+  {word:"malfunction",phonetic:"/mælˈfʌŋkʃən/",pos:"n./v.",zh:"故障；運作不正常",example:"The printer has a <em>malfunction</em>.",example_zh:"印表機故障了。"},
+  {word:"operate",phonetic:"/ˈɒpəreɪt/",pos:"v.",zh:"操作；運作",example:"Do you know how to <em>operate</em> this machine?",example_zh:"你知道如何操作這台機器嗎？"},
+  {word:"upgrade",phonetic:"/ˈʌpɡreɪd/",pos:"v./n.",zh:"升級",example:"We need to <em>upgrade</em> our computer systems.",example_zh:"我們需要升級電腦系統。"},
+  {word:"wireless",phonetic:"/ˈwaɪərləs/",pos:"adj.",zh:"無線的",example:"The office has <em>wireless</em> internet access.",example_zh:"辦公室有無線網路。"},
+  // 法律 & 合約
+  {word:"agreement",phonetic:"/əˈɡriːmənt/",pos:"n.",zh:"協議；合約；同意",example:"Both parties signed the <em>agreement</em>.",example_zh:"雙方都簽署了協議。"},
+  {word:"clause",phonetic:"/klɔːz/",pos:"n.",zh:"條款；子句",example:"Please read the termination <em>clause</em> carefully.",example_zh:"請仔細閱讀終止條款。"},
+  {word:"compliance",phonetic:"/kəmˈplaɪəns/",pos:"n.",zh:"遵守；合規",example:"All staff must be in <em>compliance</em> with company policy.",example_zh:"所有員工必須遵守公司政策。"},
+  {word:"confidential",phonetic:"/ˌkɒnfɪˈdenʃəl/",pos:"adj.",zh:"機密的；保密的",example:"This information is strictly <em>confidential</em>.",example_zh:"這份資訊屬於嚴格保密。"},
+  {word:"consent",phonetic:"/kənˈsent/",pos:"n./v.",zh:"同意；許可",example:"You need to give your <em>consent</em> to proceed.",example_zh:"您需要給予同意才能繼續。"},
+  {word:"dispute",phonetic:"/dɪˈspjuːt/",pos:"n./v.",zh:"糾紛；爭議；爭論",example:"The contract <em>dispute</em> was settled out of court.",example_zh:"合約糾紛在庭外解決了。"},
+  {word:"enforce",phonetic:"/ɪnˈfɔːs/",pos:"v.",zh:"執行；強制實施",example:"The company will <em>enforce</em> the new rules strictly.",example_zh:"公司將嚴格執行新規定。"},
+  {word:"obligation",phonetic:"/ˌɒblɪˈɡeɪʃən/",pos:"n.",zh:"義務；責任",example:"You have an <em>obligation</em> to notify us in writing.",example_zh:"您有義務以書面通知我們。"},
+  {word:"penalty",phonetic:"/ˈpenəlti/",pos:"n.",zh:"罰款；處罰",example:"A <em>penalty</em> will be charged for late payment.",example_zh:"逾期付款將收取罰款。"},
+  {word:"terminate",phonetic:"/ˈtɜːmɪneɪt/",pos:"v.",zh:"終止；結束",example:"Either party may <em>terminate</em> the contract with notice.",example_zh:"任何一方可在通知後終止合約。"},
+  // 醫療 & 健康
+  {word:"benefit",phonetic:"/ˈbenɪfɪt/",pos:"n.",zh:"福利；好處；利益",example:"Health insurance is one of our key employee <em>benefits</em>.",example_zh:"健康保險是我們主要的員工福利之一。"},
+  {word:"coverage",phonetic:"/ˈkʌvərɪdʒ/",pos:"n.",zh:"保障範圍；覆蓋",example:"Does your insurance provide <em>coverage</em> for dental care?",example_zh:"您的保險涵蓋牙科保障嗎？"},
+  {word:"eligible",phonetic:"/ˈelɪdʒɪbəl/",pos:"adj.",zh:"有資格的；合格的",example:"You are <em>eligible</em> for the insurance plan after 90 days.",example_zh:"90天後您有資格加入保險計劃。"},
+  {word:"insurance",phonetic:"/ɪnˈʃʊərəns/",pos:"n.",zh:"保險",example:"All employees receive health <em>insurance</em>.",example_zh:"所有員工均享有健康保險。"},
+  {word:"prescription",phonetic:"/prɪˈskrɪpʃən/",pos:"n.",zh:"處方；藥方",example:"You need a <em>prescription</em> to buy this medicine.",example_zh:"購買這種藥需要處方。"},
+];
+
+const PHRASE_DB = [
+  {phrase:"carry out",zh:"執行；實施",example:"We need to carry out the plan immediately.",example_zh:"我們需要立即執行計劃。"},
+  {phrase:"put off",zh:"延後；推遲",example:"The meeting was put off until next week.",example_zh:"會議被推遲到下週。"},
+  {phrase:"set up",zh:"建立；安排；設置",example:"We need to set up a new system.",example_zh:"我們需要建立新系統。"},
+  {phrase:"fill out",zh:"填寫（表格）",example:"Please fill out this application form.",example_zh:"請填寫這份申請表。"},
+  {phrase:"hand in",zh:"繳交；提交",example:"Please hand in your report by Friday.",example_zh:"請在週五前繳交報告。"},
+  {phrase:"look into",zh:"調查；研究",example:"We will look into the matter right away.",example_zh:"我們將立即調查此事。"},
+  {phrase:"come up with",zh:"想出（點子）；提出",example:"Can you come up with a better solution?",example_zh:"你能想出更好的解決方案嗎？"},
+  {phrase:"deal with",zh:"處理；應對",example:"She knows how to deal with difficult clients.",example_zh:"她知道如何應對難相處的客戶。"},
+  {phrase:"take over",zh:"接管；接手",example:"He will take over the project next month.",example_zh:"他下個月將接手這個專案。"},
+  {phrase:"call off",zh:"取消",example:"The event was called off due to rain.",example_zh:"活動因下雨而取消。"},
+  {phrase:"follow up",zh:"後續追蹤；跟進",example:"I will follow up with the client tomorrow.",example_zh:"我明天會跟客戶跟進。"},
+  {phrase:"run out of",zh:"用完；耗盡",example:"We have run out of printer paper.",example_zh:"我們的印表機紙用完了。"},
+  {phrase:"sign up for",zh:"報名；註冊",example:"You can sign up for the training online.",example_zh:"您可以在線上報名培訓。"},
+  {phrase:"apply for",zh:"申請",example:"She decided to apply for the manager position.",example_zh:"她決定申請經理職位。"},
+  {phrase:"on behalf of",zh:"代表",example:"I am writing on behalf of our CEO.",example_zh:"我代表我們的執行長寫信。"},
+  {phrase:"in charge of",zh:"負責；主管",example:"Who is in charge of this department?",example_zh:"誰負責這個部門？"},
+  {phrase:"in advance",zh:"事先；提前",example:"Please book the room in advance.",example_zh:"請提前預訂房間。"},
+  {phrase:"ahead of schedule",zh:"提前於預定時間",example:"The project was completed ahead of schedule.",example_zh:"專案提前完成了。"},
+  {phrase:"behind schedule",zh:"進度落後",example:"Construction is behind schedule due to bad weather.",example_zh:"由於惡劣天氣，施工進度落後。"},
+  {phrase:"out of stock",zh:"缺貨；無庫存",example:"The item is currently out of stock.",example_zh:"該商品目前缺貨。"},
+  {phrase:"in stock",zh:"有庫存；現貨",example:"The new model is now in stock.",example_zh:"新款式現在有現貨。"},
+  {phrase:"at no charge",zh:"免費（書面用語）",example:"This service is provided at no charge.",example_zh:"此服務免費提供。"},
+  {phrase:"with regard to",zh:"關於；有關",example:"With regard to your inquiry, please see below.",example_zh:"關於您的詢問，請見下文。"},
+  {phrase:"in terms of",zh:"就…而言；在…方面",example:"In terms of quality, we are the best.",example_zh:"就品質而言，我們是最好的。"},
+  {phrase:"regardless of",zh:"不論；不管",example:"All employees are treated equally, regardless of age.",example_zh:"所有員工一律平等對待，不論年齡。"},
+  {phrase:"in addition to",zh:"除了…之外（還有）",example:"In addition to salary, we offer many benefits.",example_zh:"除了薪資之外，我們還提供許多福利。"},
+  {phrase:"rather than",zh:"而不是；與其",example:"We prefer email rather than phone calls.",example_zh:"我們偏好電子郵件而非電話。"},
+  {phrase:"provided that",zh:"只要；假如",example:"You can leave early, provided that your work is done.",example_zh:"只要你的工作完成了，你可以早走。"},
+  {phrase:"as long as",zh:"只要；在…期間",example:"As long as you meet the deadline, it is fine.",example_zh:"只要你在截止日期前完成就好。"},
+  {phrase:"due to",zh:"由於；因為",example:"The delay was due to a technical issue.",example_zh:"延誤是由於技術問題造成的。"},
+  {phrase:"according to",zh:"根據；依照",example:"According to the report, sales increased by 20%.",example_zh:"根據報告，銷售額增加了20%。"},
+  {phrase:"as of",zh:"從…起；截至",example:"As of January 1st, the new policy will take effect.",example_zh:"從1月1日起，新政策將生效。"},
+  {phrase:"except for",zh:"除了…之外",example:"Everything is ready except for the catering.",example_zh:"除了餐飲之外，一切都準備好了。"},
+  {phrase:"take part in",zh:"參加；參與",example:"All staff are encouraged to take part in the training.",example_zh:"鼓勵所有員工參加培訓。"},
+  {phrase:"make sure",zh:"確保；確認",example:"Please make sure all documents are signed.",example_zh:"請確保所有文件都已簽署。"},
+  {phrase:"keep track of",zh:"追蹤；記錄",example:"Use a spreadsheet to keep track of expenses.",example_zh:"使用試算表來追蹤費用。"},
+  {phrase:"get in touch with",zh:"聯繫；聯絡",example:"Please get in touch with our support team.",example_zh:"請聯繫我們的支援團隊。"},
+  {phrase:"point out",zh:"指出；說明",example:"The auditor pointed out several errors.",example_zh:"審計員指出了幾個錯誤。"},
+  {phrase:"work out",zh:"解決；算出；行得通",example:"We need to work out the details before the meeting.",example_zh:"我們需要在會議前解決細節問題。"},
+  {phrase:"bring up",zh:"提出；提及",example:"She brought up an important issue at the meeting.",example_zh:"她在會議上提出了一個重要問題。"},
+];
+
+const PATTERN_DB = [
+  {formula:"S + have/has + p.p. + since/for ...",tense:"現在完成式",key_phrase:"since, for",preposition:"since 後接時間點；for 後接時間長度",common_mistake:"since 後不能接時間長度，for 後不能接時間點",examples:[{en:"She has worked here since 2020.",zh:"她自2020年起就在這裡工作。"},{en:"We have been partners for ten years.",zh:"我們已合作了十年。"}]},
+  {formula:"S + be + p.p. + by + O",tense:"被動語態",key_phrase:"by",preposition:"by 引導動作執行者",common_mistake:"被動語態中 be 動詞時態要與句意一致",examples:[{en:"The report was written by the manager.",zh:"這份報告是由經理撰寫的。"},{en:"New products are launched every quarter.",zh:"新產品每季推出。"}]},
+  {formula:"S + will have + p.p. + by + 未來時間點",tense:"未來完成式",key_phrase:"by",preposition:"by 表示在某時間點之前完成",common_mistake:"未來完成式常被誤用為單純未來式",examples:[{en:"We will have finished the project by Friday.",zh:"我們將在週五前完成這個專案。"},{en:"The construction will have been completed by next year.",zh:"施工將在明年前完成。"}]},
+  {formula:"S + be + adj. + enough + to V",tense:"一般現在式",key_phrase:"enough to",preposition:null,common_mistake:"enough 必須放在形容詞後，不能放在前面",examples:[{en:"She is experienced enough to lead the team.",zh:"她有足夠的經驗帶領團隊。"},{en:"The budget is large enough to cover all expenses.",zh:"預算足夠大，可以涵蓋所有費用。"}]},
+  {formula:"Not only ... but also ...",tense:"視句意而定",key_phrase:"not only, but also",preposition:null,common_mistake:"not only 後若倒裝，助動詞要移至主詞前",examples:[{en:"Not only did she finish on time, but she also exceeded expectations.",zh:"她不僅準時完成，還超越了期望。"},{en:"The product is not only affordable but also durable.",zh:"這個產品不僅價格實惠，而且耐用。"}]},
+  {formula:"S + be supposed to + V",tense:"一般現在式 / 過去式",key_phrase:"be supposed to",preposition:null,common_mistake:"supposed to 後接原形動詞，不加 to 的 V",examples:[{en:"The package is supposed to arrive today.",zh:"包裹今天應該會到。"},{en:"He was supposed to attend the meeting.",zh:"他應該出席這次會議的。"}]},
+  {formula:"S + V + so that + S + can/could + V",tense:"視句意而定",key_phrase:"so that",preposition:null,common_mistake:"so that 表目的，不能與 in order that 混用在非正式語境",examples:[{en:"We sent the report early so that they could review it.",zh:"我們提早發送報告，以便他們能夠審閱。"},{en:"Please arrive on time so that we can start immediately.",zh:"請準時到達，以便我們可以立即開始。"}]},
+  {formula:"Despite / In spite of + N/Ving, S + V",tense:"視句意而定",key_phrase:"despite, in spite of",preposition:null,common_mistake:"despite 和 in spite of 後面接名詞或動名詞，不能接子句",examples:[{en:"Despite the rain, the event continued as planned.",zh:"儘管下雨，活動仍按計劃進行。"},{en:"In spite of the delay, we met the deadline.",zh:"儘管有延誤，我們仍趕上了截止日期。"}]},
+  {formula:"S + find + it + adj. + to V",tense:"視句意而定",key_phrase:"find it + adj.",preposition:null,common_mistake:"find 後的 it 是形式受詞，不能省略",examples:[{en:"We find it difficult to meet the demand.",zh:"我們發現很難滿足需求。"},{en:"Customers find it easy to use our platform.",zh:"客戶發現我們的平台很容易使用。"}]},
+  {formula:"S + used to + V (過去習慣)",tense:"過去式習慣",key_phrase:"used to",preposition:null,common_mistake:"used to 後接原形動詞；be used to 後接 Ving（習慣於）",examples:[{en:"She used to work in the finance department.",zh:"她以前在財務部門工作。"},{en:"We used to hold meetings every Monday.",zh:"我們以前每週一開會。"}]},
+];
+
+const QUIZ_DB = [
+  {question:"The meeting has been ___  until next Monday.",options:["A. postponed","B. postpone","C. postponing","D. to postpone"],answer:"A",explanation:"has been 後接過去分詞，形成被動語態。postponed = 被推遲。"},
+  {question:"Please make sure you ___ the form before submitting it.",options:["A. fill in","B. fill up","C. fill out","D. A and C"],answer:"D",explanation:"fill in 和 fill out 都表示「填寫表格」，均正確。fill up 表示「填滿」，不用於表格。"},
+  {question:"The new policy will take ___ on January 1st.",options:["A. effect","B. place","C. part","D. over"],answer:"A",explanation:"take effect = 生效。take place = 發生。take part = 參與。take over = 接管。"},
+  {question:"___ the heavy workload, she completed the project on time.",options:["A. Because of","B. Despite","C. Although","D. Since"],answer:"B",explanation:"空格後接名詞片語（heavy workload），需用介係詞 despite（儘管），不能用連接詞 although。"},
+  {question:"All employees are ___ to attend the safety training.",options:["A. required","B. requiring","C. require","D. requirement"],answer:"A",explanation:"be + 過去分詞構成被動語態。are required to = 被要求做某事。"},
+  {question:"The contract will be ___ if payment is not received by Friday.",options:["A. terminated","B. terminate","C. termination","D. terminating"],answer:"A",explanation:"will be 後接過去分詞，構成未來被動語態。terminated = 被終止。"},
+  {question:"She has been working here ___ five years.",options:["A. since","B. for","C. during","D. by"],answer:"B",explanation:"for 後接時間長度（five years）。since 後接時間點。during 表示在某段期間內。"},
+  {question:"The budget must be ___ by the finance director before implementation.",options:["A. approved","B. approving","C. approval","D. approve"],answer:"A",explanation:"must be 後接過去分詞，構成被動語態。approved = 被批准。"},
+  {question:"Please ___ me know if you need any additional information.",options:["A. let","B. make","C. have","D. get"],answer:"A",explanation:"let someone know = 告知某人。這是固定用法，let 後接受詞再接原形動詞。"},
+  {question:"The new software is not ___ with older versions of the operating system.",options:["A. compatible","B. competitive","C. comprehensive","D. compliant"],answer:"A",explanation:"compatible with = 與...相容。這是常見的搭配用法。"},
+  {question:"We need to ___ the issue before the client notices.",options:["A. address","B. access","C. assess","D. accept"],answer:"A",explanation:"address an issue = 處理問題。這是商務英文常見用法。"},
+  {question:"The report is ___ to be submitted by the end of the week.",options:["A. supposed","B. assumed","C. expected","D. A and C"],answer:"D",explanation:"be supposed to 和 be expected to 都表示「應該；預計」，均可使用。"},
+  {question:"Sales have increased ___ 20% compared to last year.",options:["A. by","B. to","C. at","D. with"],answer:"A",explanation:"increase by + 數字 = 增加了某數量。increase to = 增加到某數字。"},
+  {question:"___ prior notice, the meeting has been rescheduled.",options:["A. Due to","B. With","C. As","D. For"],answer:"A",explanation:"due to = 由於。後接名詞片語，表示原因。"},
+  {question:"The package is ___ to arrive within three business days.",options:["A. expected","B. hoping","C. waiting","D. planning"],answer:"A",explanation:"be expected to = 預計將...。這是被動語態用法，表示客觀預測。"},
+  {question:"Could you ___ me the details of the proposal?",options:["A. forward","B. send","C. email","D. all of the above"],answer:"D",explanation:"forward、send、email 都可表示「傳送/寄送」資料，均正確。"},
+  {question:"The store offers a full refund ___ the item is returned within 30 days.",options:["A. provided that","B. even if","C. as though","D. so that"],answer:"A",explanation:"provided that = 只要（表條件）。符合「只要在30天內退貨就可全額退款」的語意。"},
+  {question:"She was ___ of the marketing department last year.",options:["A. in charge","B. responsible","C. A only","D. A and B"],answer:"D",explanation:"in charge of 和 responsible for 都表示「負責...」，均正確。注意介係詞不同：in charge of / responsible for。"},
+  {question:"The company has decided to ___ its operations to Southeast Asia.",options:["A. expand","B. extend","C. increase","D. improve"],answer:"A",explanation:"expand operations = 擴展業務。expand 強調規模的擴大，是最適合的選項。"},
+  {question:"Applicants must ___ a cover letter with their resume.",options:["A. enclose","B. attach","C. include","D. all of the above"],answer:"D",explanation:"enclose、attach、include 都可用於表示「附上」文件，均正確。"},
+];
+
+// ── HELPERS ──
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+function pick(arr, n) {
+  return shuffle(arr).slice(0, n);
 }
 
 // ── VOCAB ──
-async function generateVocab() {
+function generateVocab() {
   const btn = document.getElementById('vocab-gen-btn');
   const reBtn = document.getElementById('vocab-regen-btn');
-  const loading = document.getElementById('vocab-loading');
   const container = document.getElementById('vocab-cards');
-
   btn.style.display = 'none';
-  loading.classList.add('show');
-  container.innerHTML = '';
-
-  const prompt = `你是 TOEIC 英語教師。請生成 5 個 TOEIC 商務考試高頻單字。
-每個單字需包含：word（英文）、phonetic（音標）、pos（詞性縮寫，如 v./n./adj./adv.）、zh（中文意思）、example（英文例句，用 <em> 標記單字本身）、example_zh（例句中文翻譯）。
-請只回傳 JSON 陣列，不要加任何說明文字或 markdown。範例格式：
-[{"word":"...","phonetic":"...","pos":"...","zh":"...","example":"...","example_zh":"..."}]`;
-
-  try {
-    const raw = await callClaude(prompt);
-    const words = JSON.parse(raw);
-    vocabData = words;
-
-    container.innerHTML = words.map(w => `
-      <div class="card">
-        <div class="card-label">今日單字</div>
-        <div class="word-main">${w.word}</div>
-        <div class="word-phonetic">${w.phonetic}</div>
-        <span class="word-pos">${w.pos}</span>
-        <div class="word-zh">${w.zh}</div>
-        <div class="word-example">${w.example}<br><span style="font-size:0.78rem;color:var(--muted)">${w.example_zh}</span></div>
-      </div>
-    `).join('');
-
-    document.getElementById('vocab-progress-label').textContent = `${words.length} / 5`;
-    document.getElementById('vocab-progress-bar').style.width = '100%';
-    document.getElementById('fc-empty').style.display = 'none';
-    addVocabRecords(words);
-  } catch(e) {
-    container.innerHTML = '<div class="card" style="color:var(--red)">生成失敗，請再試一次。</div>';
-  }
-
-  loading.classList.remove('show');
+  const words = pick(VOCAB_DB, 5);
+  vocabData = words;
+  container.innerHTML = words.map(w => `
+    <div class="card">
+      <div class="card-label">今日單字</div>
+      <div class="word-main">${w.word}</div>
+      <div class="word-phonetic">${w.phonetic}</div>
+      <span class="word-pos">${w.pos}</span>
+      <div class="word-zh">${w.zh}</div>
+      <div class="word-example">${w.example}<br><span style="font-size:0.78rem;color:var(--muted)">${w.example_zh}</span></div>
+    </div>
+  `).join('');
+  document.getElementById('vocab-progress-label').textContent = `${words.length} / 5`;
+  document.getElementById('vocab-progress-bar').style.width = '100%';
+  document.getElementById('fc-empty').style.display = 'none';
+  addVocabRecords(words);
   reBtn.style.display = 'block';
 }
 
 // ── PHRASES ──
-async function generatePhrases() {
+function generatePhrases() {
   const btn = document.getElementById('phrase-gen-btn');
   const reBtn = document.getElementById('phrase-regen-btn');
-  const loading = document.getElementById('phrase-loading');
   const container = document.getElementById('phrase-cards');
-
   btn.style.display = 'none';
-  loading.classList.add('show');
-  container.innerHTML = '';
-
-  const prompt = `你是 TOEIC 英語教師。請生成 5 個 TOEIC 常考動詞片語或慣用語。
-每個需包含：phrase（英文片語）、zh（中文意思）、example（英文例句）、example_zh（例句中文翻譯）。
-請只回傳 JSON 陣列，不要加任何說明文字或 markdown。`;
-
-  try {
-    const raw = await callClaude(prompt);
-    const phrases = JSON.parse(raw);
-
-    container.innerHTML = phrases.map(p => `
-      <div class="card">
-        <div class="card-label">片語</div>
-        <div class="phrase-en">${p.phrase}</div>
-        <div class="phrase-zh">${p.zh}</div>
-        <div class="phrase-example">${p.example}<br><span style="font-size:0.78rem;opacity:0.75">${p.example_zh}</span></div>
-      </div>
-    `).join('');
-    addPhraseRecords(phrases);
-  } catch(e) {
-    container.innerHTML = '<div class="card" style="color:var(--red)">生成失敗，請再試一次。</div>';
-  }
-
-  loading.classList.remove('show');
+  const phrases = pick(PHRASE_DB, 5);
+  container.innerHTML = phrases.map(p => `
+    <div class="card">
+      <div class="card-label">片語</div>
+      <div class="phrase-en">${p.phrase}</div>
+      <div class="phrase-zh">${p.zh}</div>
+      <div class="phrase-example">${p.example}<br><span style="font-size:0.78rem;opacity:0.75">${p.example_zh}</span></div>
+    </div>
+  `).join('');
+  addPhraseRecords(phrases);
   reBtn.style.display = 'block';
 }
 
 // ── PATTERNS ──
-async function generatePatterns() {
+function generatePatterns() {
   const btn = document.getElementById('pattern-gen-btn');
   const reBtn = document.getElementById('pattern-regen-btn');
-  const loading = document.getElementById('pattern-loading');
   const container = document.getElementById('pattern-cards');
-
   btn.style.display = 'none';
-  loading.classList.add('show');
-  container.innerHTML = '';
-
-  const prompt = `你是 TOEIC 英語教師。請生成 3 個 TOEIC Part 5 & 6 常考句型。
-每個需包含：
-- formula：句型公式（如 "S + have + pp + since + 時間點"）
-- zh：一句話說明這個句型的用途
-- tense：使用的時態（如「現在完成式」、「被動語態」等，一到兩個詞）
-- key_phrase：句型中的關鍵片語或連接詞（字串，如 "so that", "as long as"；若無則填 null）
-- preposition：常搭配的介係詞說明（字串，如 "用 in 表示在某段時間內"；若無則填 null）
-- common_mistake：學習者最常犯的錯誤（一句話中文說明）
-- examples：陣列，包含 2 個英文例句各附中文翻譯，格式為 {en:"...", zh:"..."}
-請只回傳 JSON 陣列，不要加任何說明文字或 markdown。`;
-
-  try {
-    const raw = await callClaude(prompt);
-    const patterns = JSON.parse(raw);
-
-    container.innerHTML = patterns.map((p, pi) => `
-      <div class="card">
-        <div class="card-label">句型 ${pi + 1}</div>
-        <div class="pattern-formula">${p.formula}</div>
-        <div class="pattern-zh">${p.zh}</div>
-
-        <div class="pattern-breakdown">
-          ${p.tense ? `<div class="breakdown-item">
-            <span class="breakdown-label">時態</span>
-            <span class="breakdown-val">${p.tense}</span>
-          </div>` : ''}
-          ${p.key_phrase ? `<div class="breakdown-item">
-            <span class="breakdown-label">關鍵片語</span>
-            <span class="breakdown-val">${p.key_phrase}</span>
-          </div>` : ''}
-          ${p.preposition ? `<div class="breakdown-item">
-            <span class="breakdown-label">介係詞</span>
-            <span class="breakdown-val">${p.preposition}</span>
-          </div>` : ''}
-          ${p.common_mistake ? `<div class="breakdown-item mistake">
-            <span class="breakdown-label">⚠ 常見錯誤</span>
-            <span class="breakdown-val">${p.common_mistake}</span>
-          </div>` : ''}
-        </div>
-
-        <div class="pattern-examples-label">例句</div>
-        <div class="pattern-examples">
-          ${p.examples.map(ex => `
-            <div class="pattern-ex-item">
-              ${ex.en}
-              <div class="zh">${ex.zh}</div>
-            </div>
-          `).join('')}
-        </div>
+  const patterns = pick(PATTERN_DB, 3);
+  container.innerHTML = patterns.map((p, pi) => `
+    <div class="card">
+      <div class="card-label">句型 ${pi + 1}</div>
+      <div class="pattern-formula">${p.formula}</div>
+      <div class="pattern-breakdown">
+        ${p.tense ? `<div class="breakdown-item"><span class="breakdown-label">時態</span><span class="breakdown-val">${p.tense}</span></div>` : ''}
+        ${p.key_phrase ? `<div class="breakdown-item"><span class="breakdown-label">關鍵片語</span><span class="breakdown-val">${p.key_phrase}</span></div>` : ''}
+        ${p.preposition ? `<div class="breakdown-item"><span class="breakdown-label">介係詞</span><span class="breakdown-val">${p.preposition}</span></div>` : ''}
+        ${p.common_mistake ? `<div class="breakdown-item mistake"><span class="breakdown-label">⚠ 常見錯誤</span><span class="breakdown-val">${p.common_mistake}</span></div>` : ''}
       </div>
-    `).join('');
-  } catch(e) {
-    container.innerHTML = '<div class="card" style="color:var(--red)">生成失敗，請再試一次。</div>';
-  }
-
-  loading.classList.remove('show');
+      <div class="pattern-examples-label">例句</div>
+      <div class="pattern-examples">
+        ${p.examples.map(ex => `<div class="pattern-ex-item">${ex.en}<div class="zh">${ex.zh}</div></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
   reBtn.style.display = 'block';
 }
 
 // ── QUIZ ──
-async function generateQuiz() {
+let quizAnswered = {};
+function generateQuiz() {
   const btn = document.getElementById('quiz-gen-btn');
   const reBtn = document.getElementById('quiz-regen-btn');
-  const loading = document.getElementById('quiz-loading');
   const container = document.getElementById('quiz-cards');
-
   btn.style.display = 'none';
-  loading.classList.add('show');
-  container.innerHTML = '';
-
-  const prompt = `你是 TOEIC 英語教師。請生成 5 題 TOEIC Part 5 風格單句填空練習題。
-每題需包含：question（含空格的英文題目，用 ___ 表示空格）、options（4 個選項的陣列，標記為 A/B/C/D 格式：["A. xxx","B. xxx","C. xxx","D. xxx"]）、answer（正確選項字母，如 "A"）、explanation（中文解析，說明為何選此答案並解釋重要文法/詞彙概念）。
-請只回傳 JSON 陣列，不要加任何說明文字或 markdown。`;
-
-  try {
-    const raw = await callClaude(prompt);
-    const questions = JSON.parse(raw);
-
-    container.innerHTML = questions.map((q, qi) => `
-      <div class="card" id="quiz-card-${qi}">
-        <div class="card-label">第 ${qi+1} 題</div>
-        <div class="quiz-q">${q.question.replace('___', '<span class="quiz-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>')}</div>
-        <div class="quiz-options">
-          ${q.options.map((opt, oi) => `
-            <button class="quiz-opt" onclick="answerQuiz(${qi}, '${opt[0]}', '${q.answer}', this)">
-              ${opt}
-            </button>
-          `).join('')}
-        </div>
-        <div class="quiz-result" id="quiz-result-${qi}"></div>
-        <div style="display:none" id="quiz-explanation-${qi}">${q.explanation}</div>
+  quizAnswered = {};
+  const questions = pick(QUIZ_DB, 5);
+  container.innerHTML = questions.map((q, qi) => `
+    <div class="card" id="quiz-card-${qi}">
+      <div class="card-label">第 ${qi+1} 題</div>
+      <div class="quiz-q">${q.question.replace('___', '<span class="quiz-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>')}</div>
+      <div class="quiz-options">
+        ${q.options.map(opt => `
+          <button class="quiz-opt" onclick="answerQuiz(${qi}, '${opt[0]}', '${q.answer}', this)">${opt}</button>
+        `).join('')}
       </div>
-    `).join('');
-
-    document.getElementById('quiz-progress-label').textContent = `0 / ${questions.length}`;
-  } catch(e) {
-    container.innerHTML = '<div class="card" style="color:var(--red)">生成失敗，請再試一次。</div>';
-  }
-
-  loading.classList.remove('show');
+      <div class="quiz-result" id="quiz-result-${qi}"></div>
+      <div style="display:none" id="quiz-explanation-${qi}">${q.explanation}</div>
+    </div>
+  `).join('');
+  document.getElementById('quiz-progress-label').textContent = `0 / ${questions.length}`;
   reBtn.style.display = 'block';
 }
 
-let quizAnswered = {};
 function answerQuiz(qi, selected, correct, btn) {
   if (quizAnswered[qi]) return;
   quizAnswered[qi] = true;
@@ -1256,6 +1492,24 @@ function prevCard() {
 // ── INIT ──
 initHome();
 refreshReviewStats();
+
+// ── EXPOSE TO WINDOW (needed for onclick in module script) ──
+window.switchTab = switchTab;
+window.generateVocab = generateVocab;
+window.generatePhrases = generatePhrases;
+window.generatePatterns = generatePatterns;
+window.generateQuiz = generateQuiz;
+window.answerQuiz = answerQuiz;
+window.flipCard = flipCard;
+window.nextCard = nextCard;
+window.prevCard = prevCard;
+window.initFlash = initFlash;
+window.toggleWeak = toggleWeak;
+window.deleteRecord = deleteRecord;
+window.clearAllRecords = clearAllRecords;
+window.setFilter = setFilter;
+window.updateProgress = updateProgress;
 </script>
+
 </body>
 </html>
