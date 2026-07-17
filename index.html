@@ -639,6 +639,7 @@
   <div class="tab" onclick="switchTab('phrase')">💬 片語</div>
   <div class="tab" onclick="switchTab('pattern')">✏️ 句型</div>
   <div class="tab" onclick="switchTab('quiz')">🎯 練習</div>
+  <div class="tab" onclick="switchTab('vocabquiz')">🧠 單字測驗</div>
   <div class="tab" onclick="switchTab('flash')">🃏 閃卡</div>
   <div class="tab" onclick="switchTab('review')">📚 總覽</div>
 </nav>
@@ -834,6 +835,54 @@
     <button class="gen-btn secondary" onclick="clearAllRecords()" style="margin-top:8px;border-color:var(--red);color:var(--red)">清除所有紀錄</button>
   </section>
 
+  <!-- ── VOCAB QUIZ ── -->
+  <section id="vocabquiz" class="section">
+    <div class="day-header">
+      <div class="day-label">單字測驗</div>
+      <div class="day-sub">看英文選中文</div>
+    </div>
+
+    <!-- score bar -->
+    <div id="vq-scorebar" style="display:none;margin-bottom:20px;">
+      <div class="progress-label">
+        <span id="vq-score-text">0 / 10</span>
+        <span id="vq-correct-text" style="color:var(--accent);font-weight:600"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="vq-progress" style="width:0%"></div></div>
+    </div>
+
+    <!-- question card -->
+    <div id="vq-card" style="display:none">
+      <div class="card">
+        <div class="card-label" id="vq-num">第 1 題 / 共 10 題</div>
+        <div id="vq-word" style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--ink);margin-bottom:6px;"></div>
+        <div id="vq-pos" class="word-pos" style="margin-bottom:16px;"></div>
+        <div class="quiz-options" id="vq-options"></div>
+        <div class="quiz-result" id="vq-result"></div>
+      </div>
+      <button class="gen-btn" id="vq-next-btn" onclick="vqNext()" style="display:none;margin-top:4px;">下一題 →</button>
+    </div>
+
+    <!-- result screen -->
+    <div id="vq-result-screen" style="display:none;">
+      <div class="card" style="text-align:center;padding:32px 20px;">
+        <div style="font-size:2.8rem;margin-bottom:8px;" id="vq-emoji">🎉</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:6px;" id="vq-final-score"></div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-bottom:20px;" id="vq-final-msg"></div>
+        <div id="vq-wrong-list" style="text-align:left;"></div>
+      </div>
+      <button class="gen-btn" onclick="startVocabQuiz()" style="margin-top:4px;">再來一輪 ↺</button>
+    </div>
+
+    <!-- start screen -->
+    <div id="vq-start">
+      <div class="card" style="text-align:center;padding:28px 20px;color:var(--muted);font-size:0.88rem;line-height:1.8;">
+        從 100 個單字題庫中隨機抽 10 題<br>看英文選出正確的中文意思
+      </div>
+      <button class="gen-btn" onclick="startVocabQuiz()">▶ 開始測驗</button>
+    </div>
+  </section>
+
 </main>
 
 <script type="module">
@@ -1024,7 +1073,7 @@ async function renderReview() {
 // ── TAB SWITCH ──
 function switchTab(id) {
   document.querySelectorAll('.tab').forEach((t,i) => {
-    const ids = ['home','vocab','phrase','pattern','quiz','flash','review'];
+    const ids = ['home','vocab','phrase','pattern','quiz','vocabquiz','flash','review'];
     t.classList.toggle('active', ids[i] === id);
   });
   document.querySelectorAll('.section').forEach(s => {
@@ -1493,7 +1542,130 @@ function prevCard() {
 initHome();
 refreshReviewStats();
 
-// ── EXPOSE TO WINDOW (needed for onclick in module script) ──
+// ── VOCAB QUIZ ──
+let vqQuestions = [];
+let vqIndex = 0;
+let vqCorrect = 0;
+let vqWrong = [];
+let vqAnswered = false;
+
+function startVocabQuiz() {
+  vqQuestions = pick(VOCAB_DB, 10);
+  vqIndex = 0;
+  vqCorrect = 0;
+  vqWrong = [];
+  vqAnswered = false;
+
+  document.getElementById('vq-start').style.display = 'none';
+  document.getElementById('vq-result-screen').style.display = 'none';
+  document.getElementById('vq-card').style.display = 'block';
+  document.getElementById('vq-scorebar').style.display = 'block';
+  document.getElementById('vq-progress').style.width = '0%';
+  document.getElementById('vq-score-text').textContent = `0 / ${vqQuestions.length}`;
+  document.getElementById('vq-correct-text').textContent = '';
+  renderVqQuestion();
+}
+
+function renderVqQuestion() {
+  const q = vqQuestions[vqIndex];
+  vqAnswered = false;
+  document.getElementById('vq-num').textContent = `第 ${vqIndex + 1} 題 / 共 ${vqQuestions.length} 題`;
+  document.getElementById('vq-word').textContent = q.word;
+  document.getElementById('vq-pos').textContent = q.pos;
+  document.getElementById('vq-result').className = 'quiz-result';
+  document.getElementById('vq-result').innerHTML = '';
+  document.getElementById('vq-next-btn').style.display = 'none';
+
+  // build 4 options: 1 correct + 3 random wrong
+  const others = shuffle(VOCAB_DB.filter(w => w.word !== q.word)).slice(0, 3);
+  const opts = shuffle([q, ...others]);
+
+  document.getElementById('vq-options').innerHTML = opts.map((o, i) => `
+    <button class="quiz-opt" onclick="vqAnswer('${o.word}', '${q.word}', this)">
+      ${'ABCD'[i]}. ${o.zh.split('；')[0]}
+    </button>
+  `).join('');
+}
+
+function vqAnswer(selected, correct, btn) {
+  if (vqAnswered) return;
+  vqAnswered = true;
+  const q = vqQuestions[vqIndex];
+  const isCorrect = selected === correct;
+
+  document.querySelectorAll('#vq-options .quiz-opt').forEach(b => {
+    b.disabled = true;
+    const zh = b.textContent.trim().slice(3); // remove "A. "
+    // find which word this button corresponds to
+    const match = VOCAB_DB.find(w => w.zh.split('；')[0] === zh && w.word === correct);
+    if (match) b.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    vqCorrect++;
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    // mark correct answer green
+    document.querySelectorAll('#vq-options .quiz-opt').forEach(b => {
+      if (b.textContent.trim().slice(3) === q.zh.split('；')[0]) b.classList.add('correct');
+    });
+    vqWrong.push(q);
+  }
+
+  const result = document.getElementById('vq-result');
+  result.className = 'quiz-result show ' + (isCorrect ? 'ok' : 'fail');
+  result.innerHTML = isCorrect
+    ? `✓ 正確！${q.word} = ${q.zh}`
+    : `✗ 答錯了！正確答案：${q.zh}<br><span style="font-size:0.78rem">${q.example_zh}</span>`;
+
+  // update score bar
+  const done = vqIndex + 1;
+  document.getElementById('vq-score-text').textContent = `${done} / ${vqQuestions.length}`;
+  document.getElementById('vq-correct-text').textContent = `答對 ${vqCorrect} 題`;
+  document.getElementById('vq-progress').style.width = `${done / vqQuestions.length * 100}%`;
+
+  document.getElementById('vq-next-btn').style.display = 'block';
+  document.getElementById('vq-next-btn').textContent = vqIndex < vqQuestions.length - 1 ? '下一題 →' : '查看結果 →';
+}
+
+function vqNext() {
+  vqIndex++;
+  if (vqIndex >= vqQuestions.length) {
+    showVqResult();
+  } else {
+    renderVqQuestion();
+  }
+}
+
+function showVqResult() {
+  document.getElementById('vq-card').style.display = 'none';
+  document.getElementById('vq-result-screen').style.display = 'block';
+
+  const total = vqQuestions.length;
+  const pct = Math.round(vqCorrect / total * 100);
+  const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '💪' : '📖';
+  const msg = pct >= 80 ? '表現很棒！繼續保持！' : pct >= 60 ? '不錯！再練習幾次就能更穩！' : '建議多複習這些單字喔！';
+
+  document.getElementById('vq-emoji').textContent = emoji;
+  document.getElementById('vq-final-score').textContent = `${vqCorrect} / ${total} 答對（${pct}%）`;
+  document.getElementById('vq-final-msg').textContent = msg;
+
+  const wrongList = document.getElementById('vq-wrong-list');
+  if (vqWrong.length === 0) {
+    wrongList.innerHTML = '';
+  } else {
+    wrongList.innerHTML = `
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin-bottom:10px;">需要複習的單字</div>
+      ${vqWrong.map(w => `
+        <div style="padding:10px 12px;background:var(--red-pale);border-radius:8px;margin-bottom:8px;border-left:3px solid var(--red);">
+          <div style="font-weight:600;font-size:0.9rem">${w.word} <span style="font-size:0.72rem;color:var(--muted);font-weight:400">${w.pos}</span></div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">${w.zh}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+}
 window.switchTab = switchTab;
 window.generateVocab = generateVocab;
 window.generatePhrases = generatePhrases;
@@ -1509,6 +1681,9 @@ window.deleteRecord = deleteRecord;
 window.clearAllRecords = clearAllRecords;
 window.setFilter = setFilter;
 window.updateProgress = updateProgress;
+window.startVocabQuiz = startVocabQuiz;
+window.vqAnswer = vqAnswer;
+window.vqNext = vqNext;
 </script>
 
 </body>
