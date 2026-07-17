@@ -468,6 +468,108 @@
     color: var(--muted);
     margin-bottom: 16px;
   }
+
+  /* ── REVIEW ── */
+  .rv-filter {
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: var(--card-bg);
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+  .rv-filter.active, .rv-filter:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-pale);
+  }
+
+  .rv-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .rv-item.weak { border-left: 3px solid var(--red); }
+
+  .rv-item-body { flex: 1; min-width: 0; }
+
+  .rv-en {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .rv-zh {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .rv-ex {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+
+  .rv-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .rv-type-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .rv-type-badge.vocab { background: var(--accent-light); color: var(--accent); }
+  .rv-type-badge.phrase { background: var(--gold-pale); color: var(--gold); }
+
+  .rv-date {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .rv-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .rv-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .rv-btn:hover { border-color: var(--accent); background: var(--accent-pale); }
+  .rv-btn.marked { border-color: var(--red); background: var(--red-pale); }
 </style>
 </head>
 <body>
@@ -484,6 +586,7 @@
   <div class="tab" onclick="switchTab('pattern')">✏️ 句型</div>
   <div class="tab" onclick="switchTab('quiz')">🎯 練習</div>
   <div class="tab" onclick="switchTab('flash')">🃏 閃卡</div>
+  <div class="tab" onclick="switchTab('review')">📚 總覽</div>
 </nav>
 
 <main>
@@ -637,6 +740,46 @@
     <button class="gen-btn secondary" onclick="generateVocab();switchTab('vocab')" id="fc-goto-vocab">去生成單字 →</button>
   </section>
 
+  <!-- ── REVIEW ── -->
+  <section id="review" class="section">
+    <div class="day-header">
+      <div class="day-label">學習總覽</div>
+      <div class="day-sub">累積單字與片語紀錄</div>
+    </div>
+
+    <!-- stats row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;">
+      <div class="card" style="padding:14px;text-align:center;margin-bottom:0">
+        <div style="font-size:1.6rem;font-weight:600;color:var(--accent)" id="rv-vocab-count">0</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">累積單字</div>
+      </div>
+      <div class="card" style="padding:14px;text-align:center;margin-bottom:0">
+        <div style="font-size:1.6rem;font-weight:600;color:var(--gold)" id="rv-phrase-count">0</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">累積片語</div>
+      </div>
+      <div class="card" style="padding:14px;text-align:center;margin-bottom:0">
+        <div style="font-size:1.6rem;font-weight:600;color:var(--red)" id="rv-weak-count">0</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">需複習</div>
+      </div>
+    </div>
+
+    <!-- filter -->
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="rv-filter active" onclick="setFilter('all')">全部</button>
+      <button class="rv-filter" onclick="setFilter('vocab')">單字</button>
+      <button class="rv-filter" onclick="setFilter('phrase')">片語</button>
+      <button class="rv-filter" onclick="setFilter('weak')">⚑ 需複習</button>
+    </div>
+
+    <div id="rv-list"></div>
+
+    <div id="rv-empty" style="text-align:center;padding:48px 20px;color:var(--muted);font-size:0.88rem;line-height:1.8;">
+      還沒有學習紀錄<br>去生成單字或片語，<br>會自動記錄在這裡！
+    </div>
+
+    <button class="gen-btn secondary" onclick="clearAllRecords()" style="margin-top:8px;border-color:var(--red);color:var(--red)">清除所有紀錄</button>
+  </section>
+
 </main>
 
 <script>
@@ -644,17 +787,153 @@
 let vocabData = [];
 let flashIndex = 0;
 let isFlipped = false;
+let currentFilter = 'all';
+
+// ── STORAGE ──
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem('toeic_records') || '[]'); } catch { return []; }
+}
+
+function saveRecords(records) {
+  localStorage.setItem('toeic_records', JSON.stringify(records));
+}
+
+function addVocabRecords(words) {
+  const records = getRecords();
+  const today = new Date().toISOString().slice(0,10);
+  words.forEach(w => {
+    const exists = records.find(r => r.type === 'vocab' && r.en === w.word);
+    if (!exists) {
+      records.push({
+        id: Date.now() + Math.random(),
+        type: 'vocab',
+        en: w.word,
+        pos: w.pos,
+        zh: w.zh,
+        example: w.example_zh || '',
+        date: today,
+        weak: false
+      });
+    }
+  });
+  saveRecords(records);
+  refreshReviewStats();
+}
+
+function addPhraseRecords(phrases) {
+  const records = getRecords();
+  const today = new Date().toISOString().slice(0,10);
+  phrases.forEach(p => {
+    const exists = records.find(r => r.type === 'phrase' && r.en === p.phrase);
+    if (!exists) {
+      records.push({
+        id: Date.now() + Math.random(),
+        type: 'phrase',
+        en: p.phrase,
+        zh: p.zh,
+        example: p.example_zh || '',
+        date: today,
+        weak: false
+      });
+    }
+  });
+  saveRecords(records);
+  refreshReviewStats();
+}
+
+function toggleWeak(id) {
+  const records = getRecords();
+  const r = records.find(r => r.id == id);
+  if (r) r.weak = !r.weak;
+  saveRecords(records);
+  renderReview();
+}
+
+function deleteRecord(id) {
+  const records = getRecords().filter(r => r.id != id);
+  saveRecords(records);
+  renderReview();
+}
+
+function clearAllRecords() {
+  if (confirm('確定要清除所有學習紀錄嗎？')) {
+    localStorage.removeItem('toeic_records');
+    renderReview();
+  }
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.rv-filter').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderReview();
+}
+
+function refreshReviewStats() {
+  const records = getRecords();
+  const vocabCount = records.filter(r => r.type === 'vocab').length;
+  const phraseCount = records.filter(r => r.type === 'phrase').length;
+  const weakCount = records.filter(r => r.weak).length;
+  const v = document.getElementById('rv-vocab-count');
+  const p = document.getElementById('rv-phrase-count');
+  const w = document.getElementById('rv-weak-count');
+  if (v) v.textContent = vocabCount;
+  if (p) p.textContent = phraseCount;
+  if (w) w.textContent = weakCount;
+}
+
+function renderReview() {
+  refreshReviewStats();
+  let records = getRecords();
+  if (currentFilter === 'vocab') records = records.filter(r => r.type === 'vocab');
+  else if (currentFilter === 'phrase') records = records.filter(r => r.type === 'phrase');
+  else if (currentFilter === 'weak') records = records.filter(r => r.weak);
+
+  const list = document.getElementById('rv-list');
+  const empty = document.getElementById('rv-empty');
+  if (!list) return;
+
+  if (records.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // sort: weak first, then by date desc
+  records.sort((a,b) => (b.weak - a.weak) || (b.date > a.date ? 1 : -1));
+
+  list.innerHTML = records.map(r => `
+    <div class="rv-item ${r.weak ? 'weak' : ''}">
+      <div class="rv-item-body">
+        <div class="rv-en">${r.en}${r.pos ? ` <span style="font-size:0.72rem;color:var(--muted);font-weight:400">${r.pos}</span>` : ''}</div>
+        <div class="rv-zh">${r.zh}</div>
+        ${r.example ? `<div class="rv-ex">${r.example}</div>` : ''}
+        <div class="rv-meta">
+          <span class="rv-type-badge ${r.type}">${r.type === 'vocab' ? '單字' : '片語'}</span>
+          <span class="rv-date">${r.date}</span>
+          ${r.weak ? '<span style="font-size:0.7rem;color:var(--red);font-weight:600">⚑ 需複習</span>' : ''}
+        </div>
+      </div>
+      <div class="rv-actions">
+        <button class="rv-btn ${r.weak ? 'marked' : ''}" onclick="toggleWeak(${r.id})" title="${r.weak ? '取消標記' : '標記需複習'}">⚑</button>
+        <button class="rv-btn" onclick="deleteRecord(${r.id})" title="刪除">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
 
 // ── TAB SWITCH ──
 function switchTab(id) {
   document.querySelectorAll('.tab').forEach((t,i) => {
-    const ids = ['home','vocab','phrase','pattern','quiz','flash'];
+    const ids = ['home','vocab','phrase','pattern','quiz','flash','review'];
     t.classList.toggle('active', ids[i] === id);
   });
   document.querySelectorAll('.section').forEach(s => {
     s.classList.toggle('active', s.id === id);
   });
   if (id === 'flash') initFlash();
+  if (id === 'review') renderReview();
 }
 
 // ── DATE / STREAK ──
@@ -690,7 +969,10 @@ function updateProgress() {
 async function callClaude(prompt) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
     body: JSON.stringify({
       model: 'claude-sonnet-4-6',
       max_tokens: 1000,
@@ -737,6 +1019,7 @@ async function generateVocab() {
     document.getElementById('vocab-progress-label').textContent = `${words.length} / 5`;
     document.getElementById('vocab-progress-bar').style.width = '100%';
     document.getElementById('fc-empty').style.display = 'none';
+    addVocabRecords(words);
   } catch(e) {
     container.innerHTML = '<div class="card" style="color:var(--red)">生成失敗，請再試一次。</div>';
   }
@@ -772,6 +1055,7 @@ async function generatePhrases() {
         <div class="phrase-example">${p.example}<br><span style="font-size:0.78rem;opacity:0.75">${p.example_zh}</span></div>
       </div>
     `).join('');
+    addPhraseRecords(phrases);
   } catch(e) {
     container.innerHTML = '<div class="card" style="color:var(--red)">生成失敗，請再試一次。</div>';
   }
@@ -792,18 +1076,46 @@ async function generatePatterns() {
   container.innerHTML = '';
 
   const prompt = `你是 TOEIC 英語教師。請生成 3 個 TOEIC Part 5 & 6 常考句型。
-每個需包含：formula（句型公式，如 "S + be + adj + to V"）、zh（中文說明）、examples（陣列，包含 2 個英文例句各附中文翻譯，格式為 {en:"...", zh:"..."}）。
+每個需包含：
+- formula：句型公式（如 "S + have + pp + since + 時間點"）
+- zh：一句話說明這個句型的用途
+- tense：使用的時態（如「現在完成式」、「被動語態」等，一到兩個詞）
+- key_phrase：句型中的關鍵片語或連接詞（字串，如 "so that", "as long as"；若無則填 null）
+- preposition：常搭配的介係詞說明（字串，如 "用 in 表示在某段時間內"；若無則填 null）
+- common_mistake：學習者最常犯的錯誤（一句話中文說明）
+- examples：陣列，包含 2 個英文例句各附中文翻譯，格式為 {en:"...", zh:"..."}
 請只回傳 JSON 陣列，不要加任何說明文字或 markdown。`;
 
   try {
     const raw = await callClaude(prompt);
     const patterns = JSON.parse(raw);
 
-    container.innerHTML = patterns.map(p => `
+    container.innerHTML = patterns.map((p, pi) => `
       <div class="card">
-        <div class="card-label">句型</div>
+        <div class="card-label">句型 ${pi + 1}</div>
         <div class="pattern-formula">${p.formula}</div>
         <div class="pattern-zh">${p.zh}</div>
+
+        <div class="pattern-breakdown">
+          ${p.tense ? `<div class="breakdown-item">
+            <span class="breakdown-label">時態</span>
+            <span class="breakdown-val">${p.tense}</span>
+          </div>` : ''}
+          ${p.key_phrase ? `<div class="breakdown-item">
+            <span class="breakdown-label">關鍵片語</span>
+            <span class="breakdown-val">${p.key_phrase}</span>
+          </div>` : ''}
+          ${p.preposition ? `<div class="breakdown-item">
+            <span class="breakdown-label">介係詞</span>
+            <span class="breakdown-val">${p.preposition}</span>
+          </div>` : ''}
+          ${p.common_mistake ? `<div class="breakdown-item mistake">
+            <span class="breakdown-label">⚠ 常見錯誤</span>
+            <span class="breakdown-val">${p.common_mistake}</span>
+          </div>` : ''}
+        </div>
+
+        <div class="pattern-examples-label">例句</div>
         <div class="pattern-examples">
           ${p.examples.map(ex => `
             <div class="pattern-ex-item">
@@ -943,6 +1255,7 @@ function prevCard() {
 
 // ── INIT ──
 initHome();
+refreshReviewStats();
 </script>
 </body>
 </html>
