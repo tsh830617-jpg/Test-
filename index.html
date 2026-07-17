@@ -885,57 +885,35 @@
 
 </main>
 
-<script type="module">
-// ── FIREBASE ──
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getDatabase, ref, set, get, remove, update } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+<script>
+// ── STORAGE (localStorage) ──
+const RECORDS_KEY = 'toeic_records';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAsBpv5pLWJbmd3f4ZD9e-IXG2vylfXiIw",
-  authDomain: "toeic-a253e.firebaseapp.com",
-  databaseURL: "https://toeic-a253e-default-rtdb.firebaseio.com",
-  projectId: "toeic-a253e",
-  storageBucket: "toeic-a253e.firebasestorage.app",
-  messagingSenderId: "877079554710",
-  appId: "1:877079554710:web:5197295eb83e4d86fcf0b7",
-  measurementId: "G-EFNM34TEW4"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const RECORDS_PATH = 'toeic/records';
-
-async function getRecords() {
-  try {
-    const snap = await get(ref(db, RECORDS_PATH));
-    if (!snap.exists()) return [];
-    const val = snap.val();
-    return Object.values(val);
-  } catch { return []; }
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]'); } catch { return []; }
 }
+function saveRecords(records) {
+  localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+}
+async function getRecordsAsync() { return getRecords(); }
 
 async function saveRecord(record) {
-  try {
-    await set(ref(db, `${RECORDS_PATH}/${record.id}`), record);
-  } catch(e) { console.error('Firebase save error', e); }
+  const records = getRecords();
+  const idx = records.findIndex(r => r.id === record.id);
+  if (idx >= 0) records[idx] = record; else records.push(record);
+  saveRecords(records);
 }
-
 async function deleteRecordById(id) {
-  try {
-    await remove(ref(db, `${RECORDS_PATH}/${id}`));
-  } catch(e) { console.error('Firebase delete error', e); }
+  saveRecords(getRecords().filter(r => r.id !== id));
 }
-
 async function updateRecord(id, changes) {
-  try {
-    await update(ref(db, `${RECORDS_PATH}/${id}`), changes);
-  } catch(e) { console.error('Firebase update error', e); }
+  const records = getRecords();
+  const r = records.find(r => r.id === id);
+  if (r) Object.assign(r, changes);
+  saveRecords(records);
 }
-
 async function clearAllFirebaseRecords() {
-  try {
-    await remove(ref(db, RECORDS_PATH));
-  } catch(e) { console.error('Firebase clear error', e); }
+  localStorage.removeItem(RECORDS_KEY);
 }
 // ── STATE ──
 let vocabData = [];
@@ -945,7 +923,7 @@ let currentFilter = 'all';
 
 // ── STORAGE ──
 async function addVocabRecords(words) {
-  const existing = await getRecords();
+  const existing = getRecords();
   const today = new Date().toISOString().slice(0,10);
   for (const w of words) {
     const exists = existing.find(r => r.type === 'vocab' && r.en === w.word);
@@ -967,7 +945,7 @@ async function addVocabRecords(words) {
 }
 
 async function addPhraseRecords(phrases) {
-  const existing = await getRecords();
+  const existing = getRecords();
   const today = new Date().toISOString().slice(0,10);
   for (const p of phrases) {
     const exists = existing.find(r => r.type === 'phrase' && r.en === p.phrase);
@@ -988,7 +966,7 @@ async function addPhraseRecords(phrases) {
 }
 
 async function toggleWeak(id) {
-  const records = await getRecords();
+  const records = getRecords();
   const r = records.find(r => r.id == id);
   if (r) {
     await updateRecord(id, { weak: !r.weak });
@@ -1016,7 +994,7 @@ function setFilter(f) {
 }
 
 async function refreshReviewStats() {
-  const records = await getRecords();
+  const records = getRecords();
   const vocabCount = records.filter(r => r.type === 'vocab').length;
   const phraseCount = records.filter(r => r.type === 'phrase').length;
   const weakCount = records.filter(r => r.weak).length;
@@ -1034,7 +1012,7 @@ async function renderReview() {
   if (!list) return;
   list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem">載入中…</div>';
 
-  let records = await getRecords();
+  let records = getRecords();
   await refreshReviewStats();
 
   if (currentFilter === 'vocab') records = records.filter(r => r.type === 'vocab');
@@ -1616,8 +1594,12 @@ function vqAnswer(selected, correct, btn) {
   const result = document.getElementById('vq-result');
   result.className = 'quiz-result show ' + (isCorrect ? 'ok' : 'fail');
   result.innerHTML = isCorrect
-    ? `✓ 正確！${q.word} = ${q.zh}`
-    : `✗ 答錯了！正確答案：${q.zh}<br><span style="font-size:0.78rem">${q.example_zh}</span>`;
+    ? `✓ 正確！${q.word} = ${q.zh}<br>
+       <span style="font-size:0.8rem;display:block;margin-top:6px;font-style:italic">${q.example}</span>
+       <span style="font-size:0.75rem;opacity:0.8">${q.example_zh}</span>`
+    : `✗ 答錯了！正確答案：${q.zh}<br>
+       <span style="font-size:0.8rem;display:block;margin-top:6px;font-style:italic">${q.example}</span>
+       <span style="font-size:0.75rem">${q.example_zh}</span>`;
 
   // update score bar
   const done = vqIndex + 1;
@@ -1666,24 +1648,6 @@ function showVqResult() {
     `;
   }
 }
-window.switchTab = switchTab;
-window.generateVocab = generateVocab;
-window.generatePhrases = generatePhrases;
-window.generatePatterns = generatePatterns;
-window.generateQuiz = generateQuiz;
-window.answerQuiz = answerQuiz;
-window.flipCard = flipCard;
-window.nextCard = nextCard;
-window.prevCard = prevCard;
-window.initFlash = initFlash;
-window.toggleWeak = toggleWeak;
-window.deleteRecord = deleteRecord;
-window.clearAllRecords = clearAllRecords;
-window.setFilter = setFilter;
-window.updateProgress = updateProgress;
-window.startVocabQuiz = startVocabQuiz;
-window.vqAnswer = vqAnswer;
-window.vqNext = vqNext;
 </script>
 
 </body>
